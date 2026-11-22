@@ -46,7 +46,7 @@ public class TerceroBusquedaRepository {
 				left join tercero.proveedor p on p.empresa_id = t.empresa_id and p.tercero_id = t.id
 				left join reportes.v_saldo_cliente sc on sc.empresa_id = t.empresa_id and sc.tercero_id = t.id
 				left join reportes.v_cuentas_por_pagar cp on cp.empresa_id = t.empresa_id and cp.tercero_id = t.id
-				where not t.es_consumidor_final
+				where not t.es_consumidor_final and not t.es_proveedor_general
 				""");
 		if (!filtro.incluirInactivos()) {
 			sql.append(" and t.activo");

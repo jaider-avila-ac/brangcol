@@ -155,3 +155,21 @@ Cada linea de ajuste, traslado y conteo, y la produccion, aceptan `presentacion`
 | GET | `/contabilidad/cuentas?texto=` | Cuentas del plan que aceptan movimiento (maximo 30) |
 
 Una caja con turno abierto no se desactiva; nada de tesoreria se borra, se desactiva.
+
+## Compras y proveedores (`/api/v1/compras`)
+
+| Metodo | Ruta | Uso |
+|---|---|---|
+| GET | `/compras?texto=&proveedor=&soloPendientes=&pagina=&tamano=` | Compras con su total, estado del pago y lo que se debe |
+| POST | `/compras` | Registra y confirma la compra en una sola llamada: mercancia (`item`, `presentacion`, `cantidad`, `costo` sin IVA por la unidad escrita) y gastos (`concepto`, `descripcion`, `valor`, `impuesto`); de contado paga todo desde `cuenta` con `medio`, a credito acepta `abono`; `precios` actualiza el precio de venta |
+| GET | `/compras/{codigo}` | Compra con sus lineas, pagos, devoluciones y cuentas contables (debe igual a haber) |
+| POST | `/compras/{codigo}/anular` | Anula la compra y sus pagos (`{motivo}`): el dinero vuelve y la mercancia sale al mismo costo |
+| POST | `/compras/{codigo}/devoluciones` | Devolucion al proveedor (`{motivo, lineas: [{orden, cantidad}]}`): baja la deuda y lo que sobre queda a favor |
+| POST | `/compras/{codigo}/saldo-favor` | Usa el saldo a favor con el proveedor para bajar la deuda (`{valor}`) |
+| GET | `/compras/costo?item=&proveedor=` | Ultimo costo de ese proveedor (o del proveedor general), ultimo costo, promedio y precio de venta |
+| GET | `/compras/cuentas-por-pagar`, `/compras/cuentas-por-pagar/{proveedor}` | Deuda por proveedor (al dia y vencida, saldo a favor) y sus compras pendientes |
+| GET, POST | `/compras/pagos` | Pagos a proveedores; el pago reparte entre `compras` o, sin ellas, a las mas antiguas; `anticipo` lo deja como saldo a favor |
+| POST | `/compras/pagos/{codigo}/anular` | Anula el pago: las compras vuelven a deber y el dinero regresa |
+| GET | `/productos/{codigo}/compras` | Ultimas compras del producto con proveedor, cantidad y costo |
+
+Sin proveedor, la compra de contado queda a nombre de "Proveedores varios" (se crea con cada empresa, no se edita y no se usa a credito).

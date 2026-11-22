@@ -45,14 +45,14 @@ public class TerceroRepository {
 				set tipo_persona = ?, tipo_documento_id = %s, numero_documento = ?, razon_social = ?, nombres = ?, apellidos = ?,
 				    nombre_comercial = ?, responsable_iva = ?, direccion = ?, municipio_id = %s, correo = ?, telefono = ?,
 				    notas = ?, estado_datos = ?
-				where codigo = ? and not es_consumidor_final
+				where codigo = ? and not es_consumidor_final and not es_proveedor_general
 				""".formatted(TIPO_DOCUMENTO, MUNICIPIO), d.tipoPersona(), d.tipoDocumento(), d.numeroDocumento(),
 				d.razonSocial(), d.nombres(), d.apellidos(), d.nombreComercial(), d.responsableIva(), d.direccion(),
 				d.municipio(), d.correo(), d.telefono(), d.notas(), estadoDatos(d), codigo);
 	}
 
 	public int cambiarEstado(String codigo, boolean activo) {
-		return jdbc.update("update tercero.tercero set activo = ? where codigo = ? and not es_consumidor_final", activo,
+		return jdbc.update("update tercero.tercero set activo = ? where codigo = ? and not es_consumidor_final and not es_proveedor_general", activo,
 				codigo);
 	}
 
@@ -74,7 +74,7 @@ public class TerceroRepository {
 				left join parametro.banco b on b.id = p.banco_id
 				left join reportes.v_saldo_cliente sc on sc.empresa_id = t.empresa_id and sc.tercero_id = t.id
 				left join reportes.v_cuentas_por_pagar cp on cp.empresa_id = t.empresa_id and cp.tercero_id = t.id
-				where t.codigo = ? and not t.es_consumidor_final
+				where t.codigo = ? and not t.es_consumidor_final and not t.es_proveedor_general
 				""", new TerceroMapper(), codigo);
 		return terceros.isEmpty() ? null : terceros.get(0);
 	}
