@@ -138,3 +138,20 @@ Los archivos se guardan en disco en `ARCHIVOS_DIR` (por defecto `./datos/archivo
 | POST | `/inventario/producciones/{codigo}/anular` | Devuelve lo gastado y saca el producto terminado |
 
 Cada linea de ajuste, traslado y conteo, y la produccion, aceptan `presentacion` (ej. "RM" = resma): la base convierte a la unidad base con el factor del producto; el costo va por la unidad escrita. Las existencias solo cambian por movimientos del kardex.
+
+## Cajas, bancos y turnos (`/api/v1/tesoreria`)
+
+| Metodo | Ruta | Uso |
+|---|---|---|
+| GET, POST, PUT | `/tesoreria/cajas`, `/tesoreria/cajas/{codigo}` | Cajas de punto de venta, caja general, caja menor (con monto del fondo) y cuentas bancarias (banco, numero y tipo); devuelve la lista con saldo y turno abierto |
+| GET, POST, PUT | `/tesoreria/medios-pago`, `/tesoreria/medios-pago/{codigo}` | Medios de pago con su medio DIAN, la cuenta a la que llega el dinero y si pide referencia |
+| GET, POST, PUT | `/tesoreria/conceptos`, `/tesoreria/conceptos/{codigo}` | Conceptos de ingreso y gasto (categorias y conceptos con cuenta contable obligatoria) |
+| GET | `/tesoreria/turnos?pagina=&tamano=` | Historial de turnos con base, esperado, contado y diferencia |
+| GET | `/tesoreria/turnos/cajas` | Cajas de venta con su turno abierto y si es del usuario |
+| GET | `/tesoreria/turnos/{codigo}` | Turno con sus movimientos y el conteo del cierre (solo el cajero o quien consulta movimientos) |
+| POST | `/tesoreria/turnos` | Abre turno (`{caja, base}`); el cajero es el usuario en sesion |
+| POST | `/tesoreria/turnos/{codigo}/cerrar` | Cierre a ciegas (`{billetes: [{denominacion, cantidad}], observacion}`): la base calcula el esperado y la diferencia |
+| GET | `/parametros/medios-pago` | Medios de pago DIAN |
+| GET | `/contabilidad/cuentas?texto=` | Cuentas del plan que aceptan movimiento (maximo 30) |
+
+Una caja con turno abierto no se desactiva; nada de tesoreria se borra, se desactiva.
