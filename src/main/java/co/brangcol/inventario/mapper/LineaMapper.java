@@ -8,6 +8,7 @@ import org.springframework.stereotype.Component;
 import co.brangcol.inventario.dto.LineaRequest;
 import co.brangcol.inventario.dto.LineaResponse;
 import co.brangcol.inventario.model.LineaInventario;
+import co.brangcol.shared.texto.Textos;
 
 @Component
 public class LineaMapper {
@@ -18,7 +19,8 @@ public class LineaMapper {
 			return resultado;
 		}
 		for (LineaRequest l : lineas) {
-			resultado.add(new LineaInventario(l.item(), null, null, l.sentido(), l.cantidad(), l.costo(), null));
+			resultado.add(new LineaInventario(l.item(), null, null, l.sentido(), l.cantidad(), l.costo(), null,
+					Textos.vacioANulo(l.presentacion())));
 		}
 		return resultado;
 	}

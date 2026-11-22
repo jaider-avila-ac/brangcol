@@ -70,7 +70,7 @@ public class AjusteRepository {
 				order by l.id
 				""", (rs, n) -> new LineaInventario(rs.getString("codigo"), rs.getString("nombre"),
 				rs.getString("simbolo"), rs.getString("sentido"), rs.getBigDecimal("cantidad"),
-				rs.getBigDecimal("costo_unitario"), null), codigo);
+				rs.getBigDecimal("costo_unitario"), null, null), codigo);
 	}
 
 	private static final class PaginaExtractor implements ResultSetExtractor<Pagina<AjusteResumen>> {

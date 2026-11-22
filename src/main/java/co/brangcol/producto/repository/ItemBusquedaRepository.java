@@ -31,6 +31,8 @@ public class ItemBusquedaRepository {
 
 	public PaginaItems buscar(FiltroItems filtro) {
 		List<Object> parametros = new ArrayList<>();
+		parametros.add(filtro.bodega());
+		parametros.add(filtro.bodega());
 		StringBuilder sql = new StringBuilder("""
 				select i.codigo, i.sku, i.nombre, i.tipo, c.nombre as categoria, u.simbolo, i.precio_venta,
 				       round(i.precio_venta * (1 + coalesce(imp.tarifa, 0) / 100), 2) as precio_con_impuesto,
@@ -44,6 +46,7 @@ public class ItemBusquedaRepository {
 				left join lateral (
 				    select sum(e.cantidad) as cantidad, sum(e.minimo) as minimo
 				    from inventario.existencia e where e.empresa_id = i.empresa_id and e.item_id = i.id
+				      and (cast(? as varchar) is null or e.bodega_id = (select b.id from inventario.bodega b where b.codigo = cast(? as varchar)))
 				) ex on i.maneja_inventario
 				left join lateral (
 				    select string_agg(k.nombre || ' ' || trim_scale(round(rc.cantidad / coalesce(iu.factor, 1), 4)) || ' '

@@ -6,16 +6,27 @@ import java.util.List;
 
 import org.springframework.stereotype.Component;
 
+import co.brangcol.producto.dto.InicialDto;
 import co.brangcol.producto.dto.ItemRequest;
 import co.brangcol.producto.dto.ItemResponse;
 import co.brangcol.producto.dto.UnidadAlternaDto;
 import co.brangcol.producto.model.DatosItem;
+import co.brangcol.producto.model.ExistenciaInicial;
 import co.brangcol.producto.model.Item;
 import co.brangcol.producto.model.UnidadAlterna;
 import co.brangcol.shared.texto.Textos;
 
 @Component
 public class ItemMapper {
+
+	// Sin cantidad no hay existencia inicial
+	public ExistenciaInicial aInicial(InicialDto inicial) {
+		if (inicial == null || inicial.cantidad() == null) {
+			return null;
+		}
+		return new ExistenciaInicial(Textos.vacioANulo(inicial.bodega()), inicial.cantidad(),
+				Textos.vacioANulo(inicial.presentacion()), inicial.costo());
+	}
 
 	public DatosItem aDatos(ItemRequest r) {
 		List<String> codigos = new ArrayList<>();
@@ -38,7 +49,7 @@ public class ItemMapper {
 				Textos.vacioANulo(r.descripcion()), Textos.vacioANulo(r.categoria()), Textos.vacioANulo(r.marca()),
 				r.unidad(), Boolean.TRUE.equals(r.permiteFraccion()), Textos.vacioANulo(r.impuesto()),
 				r.precioVenta() == null ? BigDecimal.ZERO : r.precioVenta(), !Boolean.FALSE.equals(r.seVende()),
-				!Boolean.FALSE.equals(r.seCompra()), codigos, unidades);
+				!Boolean.FALSE.equals(r.seCompra()), !Boolean.FALSE.equals(r.manejaInventario()), codigos, unidades);
 	}
 
 	public ItemResponse aRespuesta(Item i) {

@@ -32,9 +32,9 @@ public class ProduccionRepository {
 		this.jdbc = jdbc;
 	}
 
-	public String registrar(String item, String bodega, BigDecimal cantidad, String observacion) {
-		return jdbc.queryForObject("select inventario.registrar_produccion(?, ?, ?, ?)", String.class, item, bodega,
-				cantidad, observacion);
+	public String registrar(String item, String bodega, BigDecimal cantidad, String observacion, String presentacion) {
+		return jdbc.queryForObject("select inventario.registrar_produccion(?, ?, ?, ?, ?)", String.class, item, bodega,
+				cantidad, observacion, presentacion);
 	}
 
 	public void anular(String codigo, String motivo) {

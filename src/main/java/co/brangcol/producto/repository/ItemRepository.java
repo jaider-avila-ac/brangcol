@@ -29,21 +29,23 @@ public class ItemRepository {
 	public String crear(DatosItem d) {
 		return jdbc.queryForObject("""
 				insert into producto.item (tipo, sku, nombre, descripcion, categoria_id, marca_id, unidad_base_id,
-				    permite_fraccion, impuesto_id, precio_venta, se_vende, se_compra)
-				values (?, ?, ?, ?, %s, ?, ?, ?)
+				    permite_fraccion, impuesto_id, precio_venta, se_vende, se_compra, maneja_inventario)
+				values (?, ?, ?, ?, %s, ?, ?, ?, ?)
 				returning codigo
 				""".formatted(REFERENCIAS), String.class, d.tipo(), d.sku(), d.nombre(), d.descripcion(), d.categoria(),
-				d.marca(), d.unidad(), d.permiteFraccion(), d.impuesto(), d.precioVenta(), d.seVende(), d.seCompra());
+				d.marca(), d.unidad(), d.permiteFraccion(), d.impuesto(), d.precioVenta(), d.seVende(), d.seCompra(),
+				d.manejaInventario());
 	}
 
 	public int actualizar(String codigo, DatosItem d) {
 		return jdbc.update("""
 				update producto.item
 				set (tipo, sku, nombre, descripcion, categoria_id, marca_id, unidad_base_id, permite_fraccion, impuesto_id,
-				     precio_venta, se_vende, se_compra) = (?, ?, ?, ?, %s, ?, ?, ?)
+				     precio_venta, se_vende, se_compra, maneja_inventario) = (?, ?, ?, ?, %s, ?, ?, ?, ?)
 				where codigo = ?
 				""".formatted(REFERENCIAS), d.tipo(), d.sku(), d.nombre(), d.descripcion(), d.categoria(), d.marca(),
-				d.unidad(), d.permiteFraccion(), d.impuesto(), d.precioVenta(), d.seVende(), d.seCompra(), codigo);
+				d.unidad(), d.permiteFraccion(), d.impuesto(), d.precioVenta(), d.seVende(), d.seCompra(),
+				d.manejaInventario(), codigo);
 	}
 
 	public int cambiarEstado(String codigo, boolean activo) {

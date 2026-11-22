@@ -6,9 +6,11 @@ import java.util.List;
 
 import org.springframework.stereotype.Component;
 
+import co.brangcol.inventario.dto.ExistenciaBodegaResponse;
 import co.brangcol.inventario.dto.ExistenciaResponse;
 import co.brangcol.inventario.dto.ResumenInventarioResponse;
 import co.brangcol.inventario.model.Existencia;
+import co.brangcol.inventario.model.ExistenciaBodega;
 import co.brangcol.inventario.model.FiltroExistencias;
 import co.brangcol.inventario.model.Pagina;
 import co.brangcol.inventario.model.ResumenInventario;
@@ -25,6 +27,14 @@ public class ExistenciaMapper {
 					e.cantidad().multiply(e.costoPromedio()).setScale(2, RoundingMode.HALF_UP)));
 		}
 		return Paginas.de(contenido, pagina.total(), filtro.pagina(), filtro.tamano());
+	}
+
+	public List<ExistenciaBodegaResponse> aBodegas(List<ExistenciaBodega> existencias) {
+		List<ExistenciaBodegaResponse> respuestas = new ArrayList<>();
+		for (ExistenciaBodega e : existencias) {
+			respuestas.add(new ExistenciaBodegaResponse(e.bodega(), e.nombre(), e.cantidad(), e.minimo()));
+		}
+		return respuestas;
 	}
 
 	public ResumenInventarioResponse aRespuesta(ResumenInventario resumen) {

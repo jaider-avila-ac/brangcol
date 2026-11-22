@@ -11,6 +11,7 @@ import org.springframework.jdbc.core.ResultSetExtractor;
 import org.springframework.stereotype.Repository;
 
 import co.brangcol.inventario.model.Existencia;
+import co.brangcol.inventario.model.ExistenciaBodega;
 import co.brangcol.inventario.model.FiltroExistencias;
 import co.brangcol.inventario.model.Pagina;
 import co.brangcol.inventario.model.ResumenInventario;
@@ -61,6 +62,19 @@ public class ExistenciaRepository {
 		parametros.add(filtro.tamano());
 		parametros.add(filtro.pagina() * filtro.tamano());
 		return jdbc.query(sql.toString(), new PaginaExtractor(), parametros.toArray());
+	}
+
+	// Todas las bodegas activas, aunque el producto no tenga unidades en alguna
+	public List<ExistenciaBodega> porBodega(String item) {
+		return jdbc.query("""
+				select b.codigo, b.nombre, coalesce(e.cantidad, 0) as cantidad, e.minimo
+				from inventario.bodega b
+				join producto.item i on i.empresa_id = b.empresa_id and i.codigo = ?
+				left join inventario.existencia e on e.empresa_id = b.empresa_id and e.bodega_id = b.id and e.item_id = i.id
+				where b.activa
+				order by b.es_predeterminada desc, b.nombre
+				""", (rs, n) -> new ExistenciaBodega(rs.getString("codigo"), rs.getString("nombre"),
+				rs.getBigDecimal("cantidad"), rs.getBigDecimal("minimo")), item);
 	}
 
 	public ResumenInventario resumen() {

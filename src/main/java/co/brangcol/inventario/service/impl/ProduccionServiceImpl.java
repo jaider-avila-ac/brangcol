@@ -36,8 +36,11 @@ public class ProduccionServiceImpl implements ProduccionService {
 		if (produccion.cantidad() == null || produccion.cantidad().compareTo(BigDecimal.ZERO) <= 0) {
 			throw new NegocioException(HttpStatus.BAD_REQUEST, "Escriba cuántas unidades produjo");
 		}
+		if (produccion.presentacion() != null && !produccion.presentacion().matches("^[A-Za-z0-9]{1,4}$")) {
+			throw new NegocioException(HttpStatus.BAD_REQUEST, "La presentación no es válida");
+		}
 		String codigo = produccionRepository.registrar(produccion.item(), produccion.bodega(), produccion.cantidad(),
-				Textos.vacioANulo(produccion.observacion()));
+				Textos.vacioANulo(produccion.observacion()), produccion.presentacion());
 		return produccionRepository.obtener(codigo);
 	}
 

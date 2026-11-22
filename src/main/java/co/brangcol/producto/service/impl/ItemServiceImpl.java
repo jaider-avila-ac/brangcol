@@ -105,7 +105,8 @@ public class ItemServiceImpl implements ItemService {
 
 	private DatosItem conSku(DatosItem d, String sku) {
 		return new DatosItem(d.tipo(), sku, d.nombre(), d.descripcion(), d.categoria(), d.marca(), d.unidad(),
-				d.permiteFraccion(), d.impuesto(), d.precioVenta(), d.seVende(), d.seCompra(), d.codigosBarras(),
+				d.permiteFraccion(), d.impuesto(), d.precioVenta(), d.seVende(), d.seCompra(), d.manejaInventario(),
+				d.codigosBarras(),
 				d.unidades());
 	}
 

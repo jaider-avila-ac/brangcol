@@ -1,12 +1,14 @@
 package co.brangcol.inventario.service.impl;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import co.brangcol.inventario.model.Existencia;
+import co.brangcol.inventario.model.ExistenciaBodega;
 import co.brangcol.inventario.model.FiltroExistencias;
 import co.brangcol.inventario.model.Pagina;
 import co.brangcol.inventario.model.ResumenInventario;
@@ -39,6 +41,13 @@ public class ExistenciaServiceImpl implements ExistenciaService {
 	public ResumenInventario resumen() {
 		permisos.exigir("inventario:existencia:consultar");
 		return existenciaRepository.resumen();
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public List<ExistenciaBodega> porBodega(String item) {
+		permisos.exigir("inventario:existencia:consultar");
+		return existenciaRepository.porBodega(item);
 	}
 
 	@Override

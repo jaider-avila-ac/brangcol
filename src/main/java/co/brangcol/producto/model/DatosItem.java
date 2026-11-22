@@ -5,5 +5,5 @@ import java.util.List;
 
 public record DatosItem(String tipo, String sku, String nombre, String descripcion, String categoria, String marca,
 		String unidad, boolean permiteFraccion, String impuesto, BigDecimal precioVenta, boolean seVende,
-		boolean seCompra, List<String> codigosBarras, List<UnidadAlterna> unidades) {
+		boolean seCompra, boolean manejaInventario, List<String> codigosBarras, List<UnidadAlterna> unidades) {
 }

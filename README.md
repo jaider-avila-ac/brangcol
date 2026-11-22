@@ -103,7 +103,8 @@ Las invitaciones se envian por correo con Resend si `RESEND_API_KEY` esta config
 | Metodo | Ruta | Uso |
 |---|---|---|
 | GET | `/productos?texto=&tipo=&categoria=&soloComponentes=&soloBajoMinimo=&incluirInactivos=&pagina=&tamano=` | Lista unica de productos: precio con impuesto, lo que lleva o gasta (`componentes`) y cuanto hay (`existencia`, `minimo`) |
-| GET, POST, PUT | `/productos`, `/productos/{codigo}` | Ver, crear y editar (SKU automatico P00001 si se deja vacio, codigos de barras, presentaciones) |
+| GET, POST, PUT | `/productos`, `/productos/{codigo}` | Ver, crear y editar (SKU automatico P00001 si se deja vacio, codigos de barras, presentaciones, `manejaInventario`). Al crear, `inicial` {bodega, cantidad, presentacion, costo} registra el inventario inicial en la misma operacion |
+| GET, PUT, DELETE | `/productos/{codigo}/proveedores`, `/productos/{codigo}/proveedores/{tercero}` | Proveedores del producto con su codigo y ultimo costo (el mas barato primero) |
 | PUT | `/productos/{codigo}/estado` | Activar o desactivar (no se borran) |
 | GET, PUT | `/productos/{codigo}/receta` | Lo que gasta un servicio, combo o fabricado; cada componente puede ir en una presentacion del insumo (`presentacion`: "RM" = resma). Si la version ya se uso se crea una nueva |
 | GET, POST, PUT | `/productos/categorias`, `/productos/marcas` | Catalogos de la empresa |
@@ -125,6 +126,7 @@ Los archivos se guardan en disco en `ARCHIVOS_DIR` (por defecto `./datos/archivo
 | GET, POST, PUT | `/inventario/bodegas`, `/inventario/bodegas/{codigo}` | Bodegas (limite del plan; la principal no se desactiva) |
 | GET | `/inventario/existencias?texto=&bodega=&soloBajoMinimo=&pagina=&tamano=` | Cuanto hay de cada producto (sin bodega suma todas), costo promedio y valor |
 | GET | `/inventario/existencias/resumen` | Valor del inventario, productos y cuantos estan por acabarse |
+| GET | `/inventario/existencias/{item}/bodegas` | Cuanto hay del producto en cada bodega |
 | PUT | `/inventario/existencias/minimo` | Minimo de un producto en una bodega |
 | GET | `/inventario/kardex/{item}?bodega=&desde=&hasta=` | Movimientos del producto con el saldo que quedo |
 | GET, POST | `/inventario/ajustes`, `/inventario/ajustes/{codigo}` | Inventario inicial, entradas y salidas, consumo interno (se aplican al registrarse) |
@@ -135,4 +137,4 @@ Los archivos se guardan en disco en `ARCHIVOS_DIR` (por defecto `./datos/archivo
 | GET, POST | `/inventario/producciones`, `/inventario/producciones/{codigo}` | Produccion de fabricados: gasta lo que dice la receta y entra el producto terminado |
 | POST | `/inventario/producciones/{codigo}/anular` | Devuelve lo gastado y saca el producto terminado |
 
-Las cantidades van siempre en la unidad base del producto. Las existencias solo cambian por movimientos del kardex.
+Cada linea de ajuste, traslado y conteo, y la produccion, aceptan `presentacion` (ej. "RM" = resma): la base convierte a la unidad base con el factor del producto; el costo va por la unidad escrita. Las existencias solo cambian por movimientos del kardex.

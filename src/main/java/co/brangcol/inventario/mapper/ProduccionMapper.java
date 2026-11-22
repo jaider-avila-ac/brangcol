@@ -18,7 +18,7 @@ public class ProduccionMapper {
 
 	public NuevaProduccion aNueva(ProduccionRequest request) {
 		return new NuevaProduccion(Textos.vacioANulo(request.item()), Textos.vacioANulo(request.bodega()),
-				request.cantidad(), request.observacion());
+				request.cantidad(), request.observacion(), Textos.vacioANulo(request.presentacion()));
 	}
 
 	public ProduccionResponse aRespuesta(Produccion p) {

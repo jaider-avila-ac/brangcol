@@ -18,6 +18,7 @@ import co.brangcol.producto.dto.ItemResumenResponse;
 import co.brangcol.producto.mapper.ItemMapper;
 import co.brangcol.producto.mapper.ItemResumenMapper;
 import co.brangcol.producto.model.FiltroItems;
+import co.brangcol.producto.service.AltaProductoService;
 import co.brangcol.producto.service.ItemBusquedaService;
 import co.brangcol.producto.service.ItemService;
 import co.brangcol.shared.texto.Textos;
@@ -29,15 +30,18 @@ public class ItemController {
 
 	private final ItemService itemService;
 
+	private final AltaProductoService altaProductoService;
+
 	private final ItemBusquedaService itemBusquedaService;
 
 	private final ItemMapper itemMapper;
 
 	private final ItemResumenMapper itemResumenMapper;
 
-	public ItemController(ItemService itemService, ItemBusquedaService itemBusquedaService, ItemMapper itemMapper,
-			ItemResumenMapper itemResumenMapper) {
+	public ItemController(ItemService itemService, AltaProductoService altaProductoService,
+			ItemBusquedaService itemBusquedaService, ItemMapper itemMapper, ItemResumenMapper itemResumenMapper) {
 		this.itemService = itemService;
+		this.altaProductoService = altaProductoService;
 		this.itemBusquedaService = itemBusquedaService;
 		this.itemMapper = itemMapper;
 		this.itemResumenMapper = itemResumenMapper;
@@ -46,12 +50,14 @@ public class ItemController {
 	@GetMapping
 	public PageResponse<ItemResumenResponse> buscar(@RequestParam(defaultValue = "") String texto,
 			@RequestParam(defaultValue = "") String tipo, @RequestParam(defaultValue = "") String categoria,
+			@RequestParam(defaultValue = "") String bodega,
 			@RequestParam(defaultValue = "false") boolean soloComponentes,
 			@RequestParam(defaultValue = "false") boolean soloBajoMinimo,
 			@RequestParam(defaultValue = "false") boolean incluirInactivos,
 			@RequestParam(defaultValue = "0") int pagina, @RequestParam(defaultValue = "20") int tamano) {
 		FiltroItems filtro = new FiltroItems(Textos.vacioANulo(texto), Textos.vacioANulo(tipo),
-				Textos.vacioANulo(categoria), soloComponentes, soloBajoMinimo, incluirInactivos, Math.max(pagina, 0),
+				Textos.vacioANulo(categoria), Textos.vacioANulo(bodega), soloComponentes, soloBajoMinimo,
+				incluirInactivos, Math.max(pagina, 0),
 				Math.min(Math.max(tamano, 1), 100));
 		return itemResumenMapper.aPagina(itemBusquedaService.buscar(filtro), filtro);
 	}
@@ -64,7 +70,8 @@ public class ItemController {
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
 	public ItemResponse crear(@RequestBody ItemRequest request) {
-		return itemMapper.aRespuesta(itemService.crear(itemMapper.aDatos(request)));
+		return itemMapper.aRespuesta(
+				altaProductoService.crear(itemMapper.aDatos(request), itemMapper.aInicial(request.inicial())));
 	}
 
 	@PutMapping("/{codigo}")

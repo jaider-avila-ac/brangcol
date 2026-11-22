@@ -83,7 +83,7 @@ public class TrasladoRepository {
 				order by l.id
 				""", (rs, n) -> new LineaInventario(rs.getString("codigo"), rs.getString("nombre"),
 				rs.getString("simbolo"), null, rs.getBigDecimal("cantidad_enviada"), null,
-				rs.getBigDecimal("cantidad_recibida")), codigo);
+				rs.getBigDecimal("cantidad_recibida"), null), codigo);
 	}
 
 	private static final class PaginaExtractor implements ResultSetExtractor<Pagina<TrasladoResumen>> {

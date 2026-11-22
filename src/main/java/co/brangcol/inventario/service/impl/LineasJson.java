@@ -18,6 +18,8 @@ public class LineasJson {
 
 	private static final Pattern CODIGO = Pattern.compile("^[A-Za-z0-9]{12,16}$");
 
+	private static final Pattern UNIDAD = Pattern.compile("^[A-Za-z0-9]{1,4}$");
+
 	public String conSentido(List<LineaInventario> lineas) {
 		StringBuilder json = new StringBuilder("[");
 		for (LineaInventario l : validar(lineas, false)) {
@@ -30,6 +32,7 @@ public class LineasJson {
 			separar(json);
 			json.append("{\"item\":\"").append(l.item()).append("\",\"sentido\":\"").append(l.sentido())
 				.append("\",\"cantidad\":").append(l.cantidad().toPlainString());
+			agregarPresentacion(json, l);
 			if (l.costo() != null && "ENTRADA".equals(l.sentido())) {
 				json.append(",\"costo\":").append(l.costo().toPlainString());
 			}
@@ -44,7 +47,9 @@ public class LineasJson {
 		for (LineaInventario l : validar(lineas, permiteCero)) {
 			separar(json);
 			json.append("{\"item\":\"").append(l.item()).append("\",\"cantidad\":")
-				.append(l.cantidad().toPlainString()).append('}');
+				.append(l.cantidad().toPlainString());
+			agregarPresentacion(json, l);
+			json.append('}');
 		}
 		return json.append(']').toString();
 	}
@@ -70,6 +75,17 @@ public class LineasJson {
 			}
 		}
 		return lineas;
+	}
+
+	// La base convierte la cantidad a la unidad base con el factor de la presentacion
+	private void agregarPresentacion(StringBuilder json, LineaInventario l) {
+		if (l.presentacion() == null) {
+			return;
+		}
+		if (!UNIDAD.matcher(l.presentacion()).matches()) {
+			fallar("La presentación de un producto no es válida");
+		}
+		json.append(",\"presentacion\":\"").append(l.presentacion()).append('"');
 	}
 
 	private void separar(StringBuilder json) {
