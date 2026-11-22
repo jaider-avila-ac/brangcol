@@ -173,3 +173,21 @@ Una caja con turno abierto no se desactiva; nada de tesoreria se borra, se desac
 | GET | `/productos/{codigo}/compras` | Ultimas compras del producto con proveedor, cantidad y costo |
 
 Sin proveedor, la compra de contado queda a nombre de "Proveedores varios" (se crea con cada empresa, no se edita y no se usa a credito).
+
+## Ventas y cotizaciones (`/api/v1/ventas`, `/api/v1/cotizaciones`)
+
+| Metodo | Ruta | Uso |
+|---|---|---|
+| GET | `/ventas?texto=&clase=&cliente=&soloPendientes=&pagina=&tamano=` | Facturas y ventas rapidas; quien no tiene `ventas:venta:ver_todas` solo ve las suyas |
+| POST | `/ventas` | Registra, emite y cobra en una sola llamada: `clase` (`FACTURA` o `COMPROBANTE_POS`), `cliente` (vacio = consumidor final), `formaPago`, `bodega`, `vendedor`, `cotizacion`, `lineas` (`item` + `presentacion`, `cotizacionLinea` o servicio libre con `descripcion`; `precio` sin IVA y `descuento` en %) y `pagos` (`medio`, `valor`, `cuenta`, `referencia`). De contado los pagos suman el total; a credito son el abono. Sin cuenta, el efectivo entra a la caja del turno de quien vende |
+| GET | `/ventas/{codigo}` | Venta con lineas y pagos por medio |
+| POST | `/ventas/{codigo}/anular` | Anula la venta y sus pagos (`{motivo}`); los productos vuelven al inventario |
+| GET | `/ventas/vendedores` | Vendedores que puede elegir quien registra |
+| GET, POST | `/cotizaciones` | Cotizaciones (`estado=PENDIENTES` para las que faltan por facturar); al registrar lleva `vigencia`, `mostrarTotal`, `condiciones` y `lineas` |
+| GET | `/cotizaciones/{codigo}` | Cotizacion con lineas, lo facturado, versiones anteriores y sus facturas |
+| PUT | `/cotizaciones/{codigo}` | Corrige una cotizacion emitida mientras no se haya facturado; la version anterior queda guardada |
+| POST | `/cotizaciones/{codigo}/anular` | Anula la cotizacion (`{motivo}`) |
+
+Documentos impresos (`/api/v1/empresa/documentos`): `GET` devuelve lo que necesita un documento (datos de la empresa, logo, membrete, diseno `CLASICO`, `FRANJA` o `LINEA`, mensaje al pie y tamano de impresion); `PUT` lo cambia; `POST` o `DELETE` en `/membrete/encabezado` y `/membrete/pie` suben o quitan las imagenes del membrete.
+
+Notificaciones (`/api/v1/notificaciones`): `GET` trae las ultimas 20 y cuantas faltan por leer; `POST /leidas` las marca. Cada venta o cotizacion avisa a quienes ven las ventas de todos.
