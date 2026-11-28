@@ -18,13 +18,14 @@ import co.brangcol.compras.model.FiltroCompras;
 import co.brangcol.compras.model.LineaCompra;
 import co.brangcol.compras.model.Pagina;
 import co.brangcol.compras.model.PagoCompra;
+import co.brangcol.compras.model.RecepcionCompra;
 
 @Repository
 public class CompraConsultaRepository {
 
 	static final String RESUMEN = """
 			select c.codigo, c.numero, c.fecha, t.nombre_completo as proveedor, c.numero_factura_proveedor, c.forma_pago,
-			       c.fecha_vencimiento, c.estado, c.estado_pago, c.total, c.saldo, count(*) over () as filas
+			       c.fecha_vencimiento, c.estado, c.estado_pago, c.estado_recepcion, c.total, c.saldo, count(*) over () as filas
 			from compras.compra c
 			join tercero.tercero t on t.empresa_id = c.empresa_id and t.id = c.tercero_id
 			where c.estado <> 'BORRADOR'
@@ -50,6 +51,9 @@ public class CompraConsultaRepository {
 			sql.append(" and t.codigo = ?");
 			parametros.add(filtro.proveedor());
 		}
+		if (filtro.porRecibir()) {
+			sql.append(" and c.estado = 'CONFIRMADA' and c.estado_recepcion in ('PENDIENTE','PARCIAL')");
+		}
 		if (filtro.soloPendientes()) {
 			sql.append(" and c.estado = 'CONFIRMADA' and c.saldo > 0");
 		}
@@ -65,8 +69,9 @@ public class CompraConsultaRepository {
 				       t.es_proveedor_general, c.numero_factura_proveedor, b.nombre as bodega, c.forma_pago,
 				       c.fecha_vencimiento, c.estado, c.estado_pago, c.subtotal - c.total_descuento as subtotal,
 				       c.total_impuesto, c.total_retencion, c.total, c.total_pagado, c.saldo, c.observaciones,
-				       c.motivo_anulacion
+				       c.motivo_anulacion, c.estado_recepcion, o.codigo as orden_codigo, o.numero as orden_numero
 				from compras.compra c
+				left join compras.orden_compra o on o.empresa_id = c.empresa_id and o.id = c.orden_compra_id
 				join tercero.tercero t on t.empresa_id = c.empresa_id and t.id = c.tercero_id
 				left join inventario.bodega b on b.empresa_id = c.empresa_id and b.id = c.bodega_id
 				where c.codigo = ? and c.estado <> 'BORRADOR'
@@ -77,7 +82,8 @@ public class CompraConsultaRepository {
 				rs.getString("estado"), rs.getString("estado_pago"), rs.getBigDecimal("subtotal"),
 				rs.getBigDecimal("total_impuesto"), rs.getBigDecimal("total_retencion"), rs.getBigDecimal("total"),
 				rs.getBigDecimal("total_pagado"), rs.getBigDecimal("saldo"), rs.getString("observaciones"),
-				rs.getString("motivo_anulacion")), codigo);
+				rs.getString("motivo_anulacion"), rs.getString("estado_recepcion"), rs.getString("orden_codigo"),
+				rs.getString("orden_numero")), codigo);
 		return encontradas.isEmpty() ? null : encontradas.get(0);
 	}
 
@@ -87,7 +93,8 @@ public class CompraConsultaRepository {
 				       l.precio_unitario, l.impuesto_porcentaje, l.subtotal - l.valor_descuento as subtotal,
 				       l.valor_impuesto, l.total,
 				       coalesce((select sum(d.cantidad) from compras.devolucion_linea d
-				                 where d.empresa_id = l.empresa_id and d.compra_linea_id = l.id), 0) as devuelta
+				                 where d.empresa_id = l.empresa_id and d.compra_linea_id = l.id), 0) as devuelta,
+				       case when l.item_id is null then 0 else compras.cantidad_recibida(l.id) end as recibida
 				from compras.compra c
 				join compras.compra_linea l on l.empresa_id = c.empresa_id and l.compra_id = c.id
 				left join producto.item i on i.empresa_id = l.empresa_id and i.id = l.item_id
@@ -99,7 +106,7 @@ public class CompraConsultaRepository {
 				rs.getString("descripcion"), rs.getBigDecimal("cantidad"), rs.getString("unidad"),
 				rs.getBigDecimal("precio_unitario"), rs.getBigDecimal("impuesto_porcentaje"),
 				rs.getBigDecimal("subtotal"), rs.getBigDecimal("valor_impuesto"), rs.getBigDecimal("total"),
-				rs.getBigDecimal("devuelta")), codigo);
+				rs.getBigDecimal("devuelta"), rs.getBigDecimal("recibida")), codigo);
 	}
 
 	public List<PagoCompra> pagos(String codigo) {
@@ -135,11 +142,35 @@ public class CompraConsultaRepository {
 				codigo);
 	}
 
+	public List<RecepcionCompra> recepciones(String codigo) {
+		return jdbc.query("""
+				select r.codigo, r.numero, r.fecha, b.nombre as bodega, r.estado, r.motivo_anulacion,
+				       (select btrim(p.nombres || ' ' || coalesce(p.apellidos, '')) from plataforma.persona p where p.id = r.creado_por) as recibio,
+				       (select string_agg(trim_scale(rl.cantidad)::text || ' ' || lower(u.nombre) || ' de ' || l.descripcion, ', ' order by l.orden)
+				        from compras.recepcion_linea rl
+				        join compras.compra_linea l on l.empresa_id = rl.empresa_id and l.id = rl.compra_linea_id
+				        join parametro.unidad_medida u on u.id = l.unidad_id
+				        where rl.empresa_id = r.empresa_id and rl.recepcion_id = r.id) as detalle
+				from compras.compra c
+				join compras.recepcion r on r.empresa_id = c.empresa_id and r.compra_id = c.id
+				join inventario.bodega b on b.empresa_id = r.empresa_id and b.id = r.bodega_id
+				where c.codigo = ?
+				order by r.id
+				""", (rs, n) -> new RecepcionCompra(rs.getString("codigo"), rs.getString("numero"),
+				rs.getObject("fecha", LocalDate.class), rs.getString("bodega"), rs.getString("estado"),
+				rs.getString("motivo_anulacion"), rs.getString("recibio"), rs.getString("detalle")), codigo);
+	}
+
+	public List<CompraResumen> deOrden(String orden) {
+		return jdbc.query(RESUMEN + " and c.orden_compra_id = (select id from compras.orden_compra where codigo = ?) order by c.id",
+				(rs, n) -> resumen(rs), orden);
+	}
+
 	static CompraResumen resumen(ResultSet rs) throws SQLException {
 		return new CompraResumen(rs.getString("codigo"), rs.getString("numero"), rs.getObject("fecha", LocalDate.class),
 				rs.getString("proveedor"), rs.getString("numero_factura_proveedor"), rs.getString("forma_pago"),
 				rs.getObject("fecha_vencimiento", LocalDate.class), rs.getString("estado"), rs.getString("estado_pago"),
-				rs.getBigDecimal("total"), rs.getBigDecimal("saldo"));
+				rs.getString("estado_recepcion"), rs.getBigDecimal("total"), rs.getBigDecimal("saldo"));
 	}
 
 	private static final class ResumenExtractor implements ResultSetExtractor<Pagina<CompraResumen>> {

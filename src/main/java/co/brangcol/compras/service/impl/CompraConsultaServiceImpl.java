@@ -54,7 +54,7 @@ public class CompraConsultaServiceImpl implements CompraConsultaService {
 		}
 		List<CuentaCompra> cuentas = consultaRepository.cuentas(codigo);
 		return new Compra(encabezado, consultaRepository.lineas(codigo), consultaRepository.pagos(codigo),
-				consultaRepository.devoluciones(codigo), cuentas);
+				consultaRepository.devoluciones(codigo), cuentas, consultaRepository.recepciones(codigo));
 	}
 
 	@Override

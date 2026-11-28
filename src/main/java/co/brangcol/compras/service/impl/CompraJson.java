@@ -65,6 +65,8 @@ public class CompraJson {
 		json.put("abono", "CREDITO".equals(forma) ? abono : BigDecimal.ZERO);
 		json.put("lineas", lineas(c.lineas()));
 		json.put("precios", precios(c.precios()));
+		json.put("recibida", c.recibida() == null ? Boolean.TRUE : c.recibida());
+		json.put("orden", codigoOpcional(c.orden(), "La orden de compra no es válida"));
 		return escribir(json);
 	}
 
@@ -121,6 +123,19 @@ public class CompraJson {
 		List<Map<String, Object>> json = new ArrayList<>();
 		for (NuevaLineaCompra l : lineas) {
 			Map<String, Object> linea = new LinkedHashMap<>();
+			if (l.ordenLinea() != null) {
+				if (l.cantidad() == null || l.cantidad().signum() <= 0) {
+					fallar("La cantidad de cada producto debe ser mayor que cero");
+				}
+				if (l.costo() != null && l.costo().signum() < 0) {
+					fallar("El costo no puede ser negativo");
+				}
+				linea.put("ordenLinea", l.ordenLinea());
+				linea.put("cantidad", l.cantidad());
+				linea.put("costo", l.costo());
+				json.add(linea);
+				continue;
+			}
 			boolean esProducto = l.item() != null && !l.item().isBlank();
 			boolean esGasto = l.concepto() != null && !l.concepto().isBlank();
 			if (esProducto == esGasto) {

@@ -174,6 +174,19 @@ Una caja con turno abierto no se desactiva; nada de tesoreria se borra, se desac
 
 Sin proveedor, la compra de contado queda a nombre de "Proveedores varios" (se crea con cada empresa, no se edita y no se usa a credito).
 
+### Orden de compra, compra y recepcion
+
+| Metodo | Ruta | Uso |
+|---|---|---|
+| GET, POST | `/compras/ordenes` | Ordenes de compra al proveedor (`soloPendientes=true` para las que faltan por comprar); no mueven inventario ni dinero |
+| GET, PUT | `/compras/ordenes/{codigo}` | Orden con lo pedido, lo comprado y sus compras; se corrige mientras no tenga compras |
+| POST | `/compras/ordenes/{codigo}/anular` | Anula la orden (`{motivo}`) si no tiene compras |
+| POST | `/compras` | Con `orden` y `ordenLinea` en cada linea compra lo pendiente de la orden; con `recibida: true` la mercancia entra al inventario en el mismo paso |
+| POST | `/compras/{codigo}/recepciones` | Recibe la mercancia en la bodega (`{bodega, fecha, observacion, lineas: [{orden, cantidad}]}`; sin lineas, todo lo pendiente) |
+| POST | `/compras/recepciones/{codigo}/anular` | Anula la recepcion: la mercancia sale de la bodega |
+
+`GET /compras?porRecibir=true` lista las compras con mercancia por llegar. Al proveedor solo se le devuelve lo recibido.
+
 ## Ventas y cotizaciones (`/api/v1/ventas`, `/api/v1/cotizaciones`)
 
 | Metodo | Ruta | Uso |

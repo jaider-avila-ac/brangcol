@@ -17,6 +17,7 @@ import co.brangcol.compras.dto.LineaCompraResponse;
 import co.brangcol.compras.dto.LineaDevolucionRequest;
 import co.brangcol.compras.dto.PagoCompraResponse;
 import co.brangcol.compras.dto.PrecioVentaRequest;
+import co.brangcol.compras.dto.RecepcionCompraResponse;
 import co.brangcol.compras.model.Compra;
 import co.brangcol.compras.model.CompraEncabezado;
 import co.brangcol.compras.model.CompraResumen;
@@ -30,6 +31,7 @@ import co.brangcol.compras.model.NuevaLineaCompra;
 import co.brangcol.compras.model.Pagina;
 import co.brangcol.compras.model.PagoCompra;
 import co.brangcol.compras.model.PrecioVenta;
+import co.brangcol.compras.model.RecepcionCompra;
 import co.brangcol.shared.web.PageResponse;
 
 @Component
@@ -41,7 +43,7 @@ public class CompraMapper {
 			lineas = new ArrayList<>();
 			for (LineaCompraRequest l : r.lineas()) {
 				lineas.add(new NuevaLineaCompra(l.item(), l.presentacion(), l.cantidad(), l.costo(), l.concepto(),
-						l.descripcion(), l.valor(), l.impuesto()));
+						l.descripcion(), l.valor(), l.impuesto(), l.ordenLinea()));
 			}
 		}
 		List<PrecioVenta> precios = new ArrayList<>();
@@ -51,7 +53,7 @@ public class CompraMapper {
 			}
 		}
 		return new NuevaCompra(r.proveedor(), r.factura(), r.fecha(), r.bodega(), r.formaPago(), r.vencimiento(),
-				r.observaciones(), r.cuenta(), r.medio(), r.referencia(), r.abono(), lineas, precios);
+				r.observaciones(), r.cuenta(), r.medio(), r.referencia(), r.abono(), lineas, precios, r.recibida(), r.orden());
 	}
 
 	public List<LineaDevolucion> aLineasDevolucion(DevolucionRequest r) {
@@ -67,7 +69,7 @@ public class CompraMapper {
 
 	public CompraResumenResponse aResumen(CompraResumen c) {
 		return new CompraResumenResponse(c.codigo(), c.numero(), c.fecha(), c.proveedor(), c.facturaProveedor(),
-				c.formaPago(), c.vencimiento(), c.estado(), c.estadoPago(), c.total(), c.saldo());
+				c.formaPago(), c.vencimiento(), c.estado(), c.estadoPago(), c.estadoRecepcion(), c.total(), c.saldo());
 	}
 
 	public List<CompraResumenResponse> aResumenes(List<CompraResumen> compras) {
@@ -88,7 +90,8 @@ public class CompraMapper {
 		List<LineaCompraResponse> lineas = new ArrayList<>();
 		for (LineaCompra l : compra.lineas()) {
 			lineas.add(new LineaCompraResponse(l.orden(), l.item(), l.concepto(), l.descripcion(), l.cantidad(),
-					l.unidad(), l.costo(), l.impuestoPorcentaje(), l.subtotal(), l.impuesto(), l.total(), l.devuelta()));
+					l.unidad(), l.costo(), l.impuestoPorcentaje(), l.subtotal(), l.impuesto(), l.total(), l.devuelta(),
+					l.recibida()));
 		}
 		List<PagoCompraResponse> pagos = new ArrayList<>();
 		for (PagoCompra p : compra.pagos()) {
@@ -106,7 +109,17 @@ public class CompraMapper {
 		return new CompraResponse(e.codigo(), e.numero(), e.fecha(), e.proveedorCodigo(), e.proveedor(),
 				e.proveedorGeneral(), e.facturaProveedor(), e.bodega(), e.formaPago(), e.vencimiento(), e.estado(),
 				e.estadoPago(), e.subtotal(), e.impuesto(), e.retencion(), e.total(), e.pagado(), e.saldo(),
-				e.observaciones(), e.motivoAnulacion(), lineas, pagos, devoluciones, cuentas);
+				e.observaciones(), e.motivoAnulacion(), e.estadoRecepcion(), e.ordenCodigo(), e.ordenNumero(), lineas, pagos,
+				devoluciones, cuentas, aRecepciones(compra.recepciones()));
+	}
+
+	public List<RecepcionCompraResponse> aRecepciones(List<RecepcionCompra> recepciones) {
+		List<RecepcionCompraResponse> respuestas = new ArrayList<>();
+		for (RecepcionCompra r : recepciones) {
+			respuestas.add(new RecepcionCompraResponse(r.codigo(), r.numero(), r.fecha(), r.bodega(), r.estado(),
+					r.motivoAnulacion(), r.recibidoPor(), r.detalle()));
+		}
+		return respuestas;
 	}
 
 	public CostoCompraResponse aCosto(CostoCompra c) {

@@ -44,10 +44,11 @@ public class CompraController {
 	@GetMapping
 	public PageResponse<CompraResumenResponse> listar(@RequestParam(required = false) String texto,
 			@RequestParam(required = false) String proveedor, @RequestParam(defaultValue = "false") boolean soloPendientes,
+			@RequestParam(defaultValue = "false") boolean porRecibir,
 			@RequestParam(defaultValue = "0") int pagina, @RequestParam(defaultValue = "20") int tamano) {
 		int numero = Math.max(pagina, 0);
 		int tam = Math.min(Math.max(tamano, 1), 100);
-		FiltroCompras filtro = new FiltroCompras(Textos.vacioANulo(texto), Textos.vacioANulo(proveedor), soloPendientes,
+		FiltroCompras filtro = new FiltroCompras(Textos.vacioANulo(texto), Textos.vacioANulo(proveedor), soloPendientes, porRecibir,
 				numero, tam);
 		return compraMapper.aPagina(consultaService.listar(filtro), numero, tam);
 	}
