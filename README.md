@@ -217,3 +217,14 @@ Al consultar las notificaciones se revisan las facturas que llevan mas de 30 dia
 | POST | `/tesoreria/traslados` | Traslado entre cajas y bancos (`origen`, `destino`, `valor`, `medio`); no es ingreso ni gasto |
 | POST | `/tesoreria/movimientos/{tipo}/{codigo}/anular` | Anula el movimiento (`{motivo}`) y reversa el dinero |
 | GET | `/tesoreria/flujo?desde=&hasta=` | Saldo al empezar y al terminar, entradas y salidas por concepto sin traslados, y facturado, cobrado y por cobrar del periodo |
+
+## Reportes y tablero (`/api/v1/reportes`)
+
+| Metodo | Ruta | Uso |
+|---|---|---|
+| GET | `/reportes/tablero` | Tablero de inicio: vendido hoy, facturado, cobrado y gastos del mes, estado de hoy (dinero, nos deben, debemos, inventario), ventas por semana, ventas frente a compras y gastos por mes, gastos por categoria y mas vendidos |
+| GET | `/reportes` | Informes disponibles |
+| GET | `/reportes/{nombre}?desde=&hasta=` | Informe con columnas, filas y totales: `finanzas`, `flujo-caja`, `gastos-por-concepto`, `ventas`, `ventas-por-vendedor`, `productos-mas-vendidos`, `cartera`, `compras-por-proveedor`, `inventario` |
+| GET | `/reportes/{nombre}/excel?desde=&hasta=` | El mismo informe en Excel (.xlsx) |
+
+Sin fechas, los informes toman el mes actual; el periodo maximo es un año. El PDF se genera desde el navegador con la pagina de impresion del front.
