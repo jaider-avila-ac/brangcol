@@ -73,7 +73,7 @@ class CarteraFlujoTest extends PruebaIntegracion {
 				{"cliente":"%s","medios":[{"medio":"%s","cuenta":"%s","valor":200000}],"facturas":[{"factura":"%s","valor":200000}]}
 				""".formatted(cliente, efectivo, caja, a)))
 			.andExpect(status().isCreated())
-			.andExpect(jsonPath("$.numero").value("RC1"))
+			.andExpect(jsonPath("$.numero").value("RC0001"))
 			.andExpect(jsonPath("$.facturas", hasSize(1)))
 			.andReturn(), "$.codigo");
 
@@ -124,7 +124,7 @@ class CarteraFlujoTest extends PruebaIntegracion {
 			.andExpect(status().isCreated())
 			.andExpect(jsonPath("$.saldo").value(70000.0))
 			.andExpect(jsonPath("$.notas", hasSize(1)))
-			.andExpect(jsonPath("$.notas[0].numero").value("NC1"));
+			.andExpect(jsonPath("$.notas[0].numero").value("NC0001"));
 		mvc.perform(json(post("/api/v1/ventas/" + venta + "/notas").cookie(admin), """
 				{"tipo":"DEBITO","concepto":1,"motivo":"Intereses de mora","lineas":[{"descripcion":"Intereses","valor":2000}]}
 				"""))

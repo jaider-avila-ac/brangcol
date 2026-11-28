@@ -90,7 +90,7 @@ class VentasFlujoTest extends PruebaIntegracion {
 				 "pagos":[{"medio":"%s","valor":55930}]}
 				""".formatted(papel, papel, efectivo)))
 			.andExpect(status().isCreated())
-			.andExpect(jsonPath("$.numero").value("POS1"))
+			.andExpect(jsonPath("$.numero").value("POS0001"))
 			.andExpect(jsonPath("$.total").value(55930.0))
 			.andExpect(jsonPath("$.estadoPago").value("PAGADA"))
 			.andExpect(jsonPath("$.consumidorFinal").value(true))
@@ -116,7 +116,7 @@ class VentasFlujoTest extends PruebaIntegracion {
 				{"cliente":"%s","vigencia":10,"mostrarTotal":false,"lineas":[{"item":"%s","presentacion":"RM","cantidad":10}]}
 				""".formatted(cliente, papel)))
 			.andExpect(status().isCreated())
-			.andExpect(jsonPath("$.numero").value("COT1"))
+			.andExpect(jsonPath("$.numero").value("COT0001"))
 			.andExpect(jsonPath("$.mostrarTotal").value(false))
 			.andExpect(jsonPath("$.lineas[0].presentacion").value("RM"))
 			.andReturn(), "$.codigo");
@@ -136,11 +136,11 @@ class VentasFlujoTest extends PruebaIntegracion {
 				 "pagos":[{"medio":"%s","cuenta":"%s","valor":40000}]}
 				""".formatted(cotizacion, efectivo, cajaGeneral)))
 			.andExpect(status().isCreated())
-			.andExpect(jsonPath("$.numero").value("FV1"))
+			.andExpect(jsonPath("$.numero").value("FV0001"))
 			.andExpect(jsonPath("$.cliente").value("Colegio San José"))
 			.andExpect(jsonPath("$.total").value(190400.0))
 			.andExpect(jsonPath("$.saldo").value(150400.0))
-			.andExpect(jsonPath("$.cotizacionNumero").value("COT1"));
+			.andExpect(jsonPath("$.cotizacionNumero").value("COT0001"));
 
 		mvc.perform(get("/api/v1/cotizaciones/" + cotizacion).cookie(admin))
 			.andExpect(jsonPath("$.estado").value("FACTURADA_PARCIAL"))

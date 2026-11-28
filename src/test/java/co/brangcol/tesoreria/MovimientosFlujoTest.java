@@ -74,7 +74,7 @@ class MovimientosFlujoTest extends PruebaIntegracion {
 				""".formatted(intereses.get(0), caja, efectivo)))
 			.andExpect(status().isCreated())
 			.andExpect(jsonPath("$.tipo").value("INGRESO"))
-			.andExpect(jsonPath("$.numero").value("CI1"));
+			.andExpect(jsonPath("$.numero").value("CI0001"));
 		String gasto = leer(mvc.perform(json(post("/api/v1/tesoreria/gastos").cookie(admin), """
 				{"concepto":"%s","valor":40000,"cuenta":"%s","medio":"%s","descripcion":"Arriendo de noviembre"}
 				""".formatted(arriendo.get(0), caja, efectivo)))

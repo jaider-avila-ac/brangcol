@@ -54,7 +54,7 @@ class OrdenCompraFlujoTest extends PruebaIntegracion {
 				{"proveedor":"%s","lineas":[{"item":"%s","presentacion":"RM","cantidad":8,"costo":20000}]}
 				""".formatted(proveedor, papel)))
 			.andExpect(status().isCreated())
-			.andExpect(jsonPath("$.numero").value("OC1"))
+			.andExpect(jsonPath("$.numero").value("OC0001"))
 			.andExpect(jsonPath("$.total").value(160000.0))
 			.andReturn(), "$.codigo");
 		mvc.perform(json(put("/api/v1/compras/ordenes/" + orden).cookie(admin), """
@@ -69,7 +69,7 @@ class OrdenCompraFlujoTest extends PruebaIntegracion {
 				""".formatted(orden)))
 			.andExpect(status().isCreated())
 			.andExpect(jsonPath("$.estadoRecepcion").value("PENDIENTE"))
-			.andExpect(jsonPath("$.ordenNumero").value("OC1"))
+			.andExpect(jsonPath("$.ordenNumero").value("OC0001"))
 			.andExpect(jsonPath("$.lineas[0].recibida").value(0.0))
 			.andReturn(), "$.codigo");
 
