@@ -7,7 +7,7 @@ public record ItemResponse(String codigo, String sku, String nombre, String desc
 		boolean seCompra, boolean manejaInventario, Referencia categoria, Referencia marca, String unidad,
 		String unidadSimbolo, boolean permiteFraccion, String impuesto, BigDecimal tarifaImpuesto,
 		BigDecimal precioVenta, BigDecimal costoPromedio, BigDecimal ultimoCosto, boolean activo,
-		List<String> codigosBarras, List<UnidadAlternaDto> unidades) {
+		List<String> codigosBarras, List<UnidadAlternaDto> unidades, String formaCobro) {
 
 	public record Referencia(String codigo, String nombre) {
 	}

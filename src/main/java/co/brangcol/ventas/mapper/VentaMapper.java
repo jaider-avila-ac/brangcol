@@ -8,6 +8,9 @@ import org.springframework.stereotype.Component;
 import co.brangcol.shared.web.PageResponse;
 import co.brangcol.ventas.dto.LineaRequest;
 import co.brangcol.ventas.dto.LineaVentaResponse;
+import co.brangcol.ventas.dto.MaterialLineaResponse;
+import co.brangcol.ventas.dto.MaterialUsadoRequest;
+import co.brangcol.ventas.dto.MedidaLineaResponse;
 import co.brangcol.ventas.dto.NotaVentaResponse;
 import co.brangcol.ventas.dto.PagoVentaRequest;
 import co.brangcol.ventas.dto.PagoVentaResponse;
@@ -16,6 +19,9 @@ import co.brangcol.ventas.dto.VentaRequest;
 import co.brangcol.ventas.dto.VentaResponse;
 import co.brangcol.ventas.dto.VentaResumenResponse;
 import co.brangcol.ventas.model.LineaVenta;
+import co.brangcol.ventas.model.MaterialLinea;
+import co.brangcol.ventas.model.MaterialUsado;
+import co.brangcol.ventas.model.MedidaLinea;
 import co.brangcol.ventas.model.NotaVenta;
 import co.brangcol.ventas.model.NuevaLinea;
 import co.brangcol.ventas.model.NuevaVenta;
@@ -47,10 +53,27 @@ public class VentaMapper {
 		}
 		List<NuevaLinea> nuevas = new ArrayList<>();
 		for (LineaRequest l : lineas) {
+			List<MaterialUsado> materiales = new ArrayList<>();
+			if (l.materiales() != null) {
+				for (MaterialUsadoRequest m : l.materiales()) {
+					materiales.add(new MaterialUsado(m.item(), m.cantidad(), m.en()));
+				}
+			}
 			nuevas.add(new NuevaLinea(l.item(), l.presentacion(), l.cantidad(), l.precio(), l.descuento(),
-					l.descripcion(), l.impuesto(), l.cotizacionLinea()));
+					l.descripcion(), l.impuesto(), l.cotizacionLinea(), l.ancho(), l.alto(), l.acabado(), materiales));
 		}
 		return nuevas;
+	}
+
+	public MedidaLineaResponse aMedida(MedidaLinea m) {
+		if (m == null) {
+			return null;
+		}
+		List<MaterialLineaResponse> materiales = new ArrayList<>();
+		for (MaterialLinea x : m.materiales()) {
+			materiales.add(new MaterialLineaResponse(x.item(), x.nombre(), x.cantidad(), x.unidad(), x.origen()));
+		}
+		return new MedidaLineaResponse(m.ancho(), m.alto(), m.acabado(), m.acabadoNombre(), materiales);
 	}
 
 	public VentaResumenResponse aResumen(VentaResumen v) {
@@ -77,7 +100,7 @@ public class VentaMapper {
 		for (LineaVenta l : venta.lineas()) {
 			lineas.add(new LineaVentaResponse(l.orden(), l.item(), l.descripcion(), l.cantidad(), l.unidad(), l.precio(),
 					l.descuentoPorcentaje(), l.impuestoPorcentaje(), l.subtotal(), l.descuento(), l.impuesto(),
-					l.total()));
+					l.total(), aMedida(l.medida())));
 		}
 		List<PagoVentaResponse> pagos = new ArrayList<>();
 		for (PagoVenta p : venta.pagos()) {

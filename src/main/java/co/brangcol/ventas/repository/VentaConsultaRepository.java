@@ -6,11 +6,13 @@ import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.ResultSetExtractor;
 import org.springframework.stereotype.Repository;
 
+import co.brangcol.ventas.model.MedidaLinea;
 import co.brangcol.ventas.model.FiltroVentas;
 import co.brangcol.ventas.model.LineaVenta;
 import co.brangcol.ventas.model.NotaVenta;
@@ -32,8 +34,11 @@ public class VentaConsultaRepository {
 
 	private final JdbcTemplate jdbc;
 
-	public VentaConsultaRepository(JdbcTemplate jdbc) {
+	private final MedidaLineaRepository medidaLineaRepository;
+
+	public VentaConsultaRepository(JdbcTemplate jdbc, MedidaLineaRepository medidaLineaRepository) {
 		this.jdbc = jdbc;
+		this.medidaLineaRepository = medidaLineaRepository;
 	}
 
 	public Pagina<VentaResumen> listar(FiltroVentas filtro) {
@@ -97,6 +102,7 @@ public class VentaConsultaRepository {
 	}
 
 	public List<LineaVenta> lineas(String codigo) {
+		Map<Integer, MedidaLinea> medidas = medidaLineaRepository.deVenta(codigo);
 		return jdbc.query("""
 				select l.orden, i.codigo as item, l.descripcion, l.cantidad, u.nombre as unidad, l.precio_unitario,
 				       l.descuento_porcentaje, l.impuesto_porcentaje, l.subtotal, l.valor_descuento, l.valor_impuesto, l.total
@@ -110,7 +116,7 @@ public class VentaConsultaRepository {
 				rs.getBigDecimal("cantidad"), rs.getString("unidad"), rs.getBigDecimal("precio_unitario"),
 				rs.getBigDecimal("descuento_porcentaje"), rs.getBigDecimal("impuesto_porcentaje"),
 				rs.getBigDecimal("subtotal"), rs.getBigDecimal("valor_descuento"), rs.getBigDecimal("valor_impuesto"),
-				rs.getBigDecimal("total")), codigo);
+				rs.getBigDecimal("total"), medidas.get(rs.getInt("orden"))), codigo);
 	}
 
 	// Pagos de la factura: si el recibo se uso solo en esta factura, una fila por medio (efectivo, Nequi...);

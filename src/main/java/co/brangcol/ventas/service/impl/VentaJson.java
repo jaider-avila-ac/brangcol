@@ -12,6 +12,7 @@ import org.springframework.stereotype.Component;
 
 import co.brangcol.shared.error.NegocioException;
 import co.brangcol.ventas.model.NuevaCotizacion;
+import co.brangcol.ventas.model.MaterialUsado;
 import co.brangcol.ventas.model.NuevaLinea;
 import co.brangcol.ventas.model.NuevaVenta;
 import co.brangcol.ventas.model.NuevoPagoVenta;
@@ -28,6 +29,8 @@ public class VentaJson {
 	private static final BigDecimal CIEN = new BigDecimal("100");
 
 	private static final int MAXIMO_LINEAS = 300;
+
+	private static final int MAXIMO_MATERIALES = 20;
 
 	private final JsonMapper jsonMapper;
 
@@ -114,9 +117,46 @@ public class VentaJson {
 			linea.put("cantidad", l.cantidad());
 			linea.put("precio", l.precio());
 			linea.put("descuento", l.descuento());
+			medida(l, linea);
 			json.add(linea);
 		}
 		return json;
+	}
+
+	// Medidas en centimetros, acabado y material usado (25 cm, 250 ml)
+	private void medida(NuevaLinea l, Map<String, Object> linea) {
+		if (l.ancho() != null) {
+			linea.put("ancho", positivo(l.ancho(), "El ancho debe ser mayor que cero"));
+		}
+		if (l.alto() != null) {
+			linea.put("alto", positivo(l.alto(), "El largo debe ser mayor que cero"));
+		}
+		linea.put("acabado", codigoOpcional(l.acabado(), "El acabado no es válido"));
+		if (l.materiales() == null || l.materiales().isEmpty()) {
+			return;
+		}
+		if (l.materiales().size() > MAXIMO_MATERIALES) {
+			fallar("Una línea admite hasta " + MAXIMO_MATERIALES + " materiales");
+		}
+		List<Map<String, Object>> materiales = new ArrayList<>();
+		for (MaterialUsado m : l.materiales()) {
+			Map<String, Object> material = new LinkedHashMap<>();
+			material.put("item", codigoObligatorio(m.item(), "Elija el material usado"));
+			material.put("cantidad", positivo(m.cantidad(), "La cantidad de material usado debe ser mayor que cero"));
+			if (m.en() != null && !m.en().isBlank() && !UNIDAD.matcher(m.en()).matches()) {
+				fallar("La unidad del material usado no es válida");
+			}
+			material.put("en", m.en());
+			materiales.add(material);
+		}
+		linea.put("materiales", materiales);
+	}
+
+	private BigDecimal positivo(BigDecimal valor, String mensaje) {
+		if (valor == null || valor.signum() <= 0) {
+			fallar(mensaje);
+		}
+		return valor;
 	}
 
 	private List<Map<String, Object>> pagos(List<NuevoPagoVenta> pagos) {

@@ -53,7 +53,7 @@ public class CotizacionMapper {
 		for (LineaCotizacion l : cotizacion.lineas()) {
 			lineas.add(new LineaCotizacionResponse(l.orden(), l.item(), l.presentacion(), l.descripcion(), l.cantidad(),
 					l.unidad(), l.precio(), l.descuentoPorcentaje(), l.impuesto(), l.impuestoPorcentaje(), l.subtotal(),
-					l.descuento(), l.valorImpuesto(), l.total(), l.facturada()));
+					l.descuento(), l.valorImpuesto(), l.total(), l.facturada(), ventaMapper.aMedida(l.medida())));
 		}
 		List<RevisionCotizacionResponse> revisiones = new ArrayList<>();
 		for (RevisionCotizacion r : cotizacion.revisiones()) {

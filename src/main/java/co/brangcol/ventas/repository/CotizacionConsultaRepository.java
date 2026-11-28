@@ -6,11 +6,13 @@ import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.ResultSetExtractor;
 import org.springframework.stereotype.Repository;
 
+import co.brangcol.ventas.model.MedidaLinea;
 import co.brangcol.ventas.model.CotizacionEncabezado;
 import co.brangcol.ventas.model.CotizacionResumen;
 import co.brangcol.ventas.model.FiltroCotizaciones;
@@ -23,8 +25,11 @@ public class CotizacionConsultaRepository {
 
 	private final JdbcTemplate jdbc;
 
-	public CotizacionConsultaRepository(JdbcTemplate jdbc) {
+	private final MedidaLineaRepository medidaLineaRepository;
+
+	public CotizacionConsultaRepository(JdbcTemplate jdbc, MedidaLineaRepository medidaLineaRepository) {
 		this.jdbc = jdbc;
+		this.medidaLineaRepository = medidaLineaRepository;
 	}
 
 	public Pagina<CotizacionResumen> listar(FiltroCotizaciones filtro) {
@@ -78,6 +83,7 @@ public class CotizacionConsultaRepository {
 	}
 
 	public List<LineaCotizacion> lineas(String codigo) {
+		Map<Integer, MedidaLinea> medidas = medidaLineaRepository.deCotizacion(codigo);
 		return jdbc.query("""
 				select l.orden, i.codigo as item,
 				       case when i.id is not null and l.unidad_id <> i.unidad_base_id then u.codigo_dian end as presentacion,
@@ -96,7 +102,7 @@ public class CotizacionConsultaRepository {
 				rs.getString("unidad"), rs.getBigDecimal("precio_unitario"), rs.getBigDecimal("descuento_porcentaje"),
 				rs.getString("impuesto"), rs.getBigDecimal("impuesto_porcentaje"), rs.getBigDecimal("subtotal"),
 				rs.getBigDecimal("valor_descuento"), rs.getBigDecimal("valor_impuesto"), rs.getBigDecimal("total"),
-				rs.getBigDecimal("cantidad_facturada")), codigo);
+				rs.getBigDecimal("cantidad_facturada"), medidas.get(rs.getInt("orden"))), codigo);
 	}
 
 	public List<RevisionCotizacion> revisiones(String codigo) {

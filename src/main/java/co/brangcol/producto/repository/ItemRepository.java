@@ -57,7 +57,7 @@ public class ItemRepository {
 				select i.codigo, i.sku, i.nombre, i.descripcion, i.tipo, i.se_vende, i.se_compra, i.maneja_inventario,
 				       c.codigo as categoria, c.nombre as categoria_nombre, m.codigo as marca, m.nombre as marca_nombre,
 				       u.codigo_dian as unidad, u.simbolo as unidad_simbolo, i.permite_fraccion, imp.codigo as impuesto,
-				       imp.tarifa, i.precio_venta, i.costo_promedio, i.ultimo_costo, i.activo
+				       imp.tarifa, i.precio_venta, i.costo_promedio, i.ultimo_costo, i.activo, i.forma_cobro
 				from producto.item i
 				join parametro.unidad_medida u on u.id = i.unidad_base_id
 				left join producto.categoria c on c.empresa_id = i.empresa_id and c.id = i.categoria_id
@@ -92,7 +92,7 @@ public class ItemRepository {
 					rs.getString("unidad"), rs.getString("unidad_simbolo"), rs.getBoolean("permite_fraccion"),
 					rs.getString("impuesto"), rs.getBigDecimal("tarifa"), rs.getBigDecimal("precio_venta"),
 					rs.getBigDecimal("costo_promedio"), rs.getBigDecimal("ultimo_costo"), rs.getBoolean("activo"),
-					new ArrayList<>(), new ArrayList<>());
+					new ArrayList<>(), new ArrayList<>(), rs.getString("forma_cobro"));
 		}
 
 	}
