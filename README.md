@@ -206,3 +206,14 @@ Notificaciones (`/api/v1/notificaciones`): `GET` trae las ultimas 20 y cuantas f
 | POST | `/ventas/{codigo}/notas` | Nota credito o debito (`tipo`, `concepto`, `motivo`, `devuelveInventario`, `lineas` de la factura o con valor libre) |
 
 Al consultar las notificaciones se revisan las facturas que llevan mas de 30 dias sin pagos y se avisa una vez cada 30 dias a quienes ven las ventas de todos.
+
+## Gastos, otros ingresos, traslados y flujo de caja (`/api/v1/tesoreria`)
+
+| Metodo | Ruta | Uso |
+|---|---|---|
+| GET | `/tesoreria/movimientos?tipo=&texto=&desde=&hasta=&pagina=` | Gastos, otros ingresos y traslados (`tipo`: `GASTO`, `INGRESO` o `TRASLADO`) |
+| POST | `/tesoreria/gastos` | Gasto con su concepto (`concepto`, `valor`, `cuenta`, `medio`, `proveedor` opcional, `descripcion`, `fecha`, `referencia`) |
+| POST | `/tesoreria/ingresos` | Otro ingreso (no ventas ni abonos): `concepto`, `valor`, `cuenta`, `medio`, `tercero`, `descripcion`, `fecha` |
+| POST | `/tesoreria/traslados` | Traslado entre cajas y bancos (`origen`, `destino`, `valor`, `medio`); no es ingreso ni gasto |
+| POST | `/tesoreria/movimientos/{tipo}/{codigo}/anular` | Anula el movimiento (`{motivo}`) y reversa el dinero |
+| GET | `/tesoreria/flujo?desde=&hasta=` | Saldo al empezar y al terminar, entradas y salidas por concepto sin traslados, y facturado, cobrado y por cobrar del periodo |
