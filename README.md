@@ -191,3 +191,18 @@ Sin proveedor, la compra de contado queda a nombre de "Proveedores varios" (se c
 Documentos impresos (`/api/v1/empresa/documentos`): `GET` devuelve lo que necesita un documento (datos de la empresa, logo, membrete, diseno `CLASICO`, `FRANJA` o `LINEA`, mensaje al pie y tamano de impresion); `PUT` lo cambia; `POST` o `DELETE` en `/membrete/encabezado` y `/membrete/pie` suben o quitan las imagenes del membrete.
 
 Notificaciones (`/api/v1/notificaciones`): `GET` trae las ultimas 20 y cuantas faltan por leer; `POST /leidas` las marca. Cada venta o cotizacion avisa a quienes ven las ventas de todos.
+
+## Cartera (`/api/v1/cartera`)
+
+| Metodo | Ruta | Uso |
+|---|---|---|
+| GET | `/cartera/edades?texto=` | Lo que debe cada cliente por antiguedad (al dia, 1-30, 31-60, 61-90, mas de 90) con totales y saldo a favor |
+| GET | `/cartera/clientes/{codigo}` | Estado de cuenta: cliente, facturado, pagado, debe, vencido, saldo a favor, facturas y recibos |
+| POST | `/cartera/clientes/{codigo}/saldo-favor/usar` | Usa el saldo a favor en una factura (`{factura, valor}`) |
+| POST | `/cartera/clientes/{codigo}/saldo-favor/devolver` | Devuelve el saldo a favor por un comprobante de egreso (`{valor, cuenta, medio}`) |
+| GET, POST | `/cartera/recibos` | Recibos de caja y anticipos. Al registrar: `cliente`, `anticipo`, `medios` (`medio`, `valor`, `cuenta`, `referencia`) y `facturas` (`factura`, `valor`); sin facturas se aplica a las mas antiguas y lo que sobre queda a favor |
+| GET | `/cartera/recibos/{codigo}` | Recibo con sus medios y las facturas que pago |
+| POST | `/cartera/recibos/{codigo}/anular` | Anula el recibo: las facturas vuelven a deber y el dinero sale de la caja o banco |
+| POST | `/ventas/{codigo}/notas` | Nota credito o debito (`tipo`, `concepto`, `motivo`, `devuelveInventario`, `lineas` de la factura o con valor libre) |
+
+Al consultar las notificaciones se revisan las facturas que llevan mas de 30 dias sin pagos y se avisa una vez cada 30 dias a quienes ven las ventas de todos.

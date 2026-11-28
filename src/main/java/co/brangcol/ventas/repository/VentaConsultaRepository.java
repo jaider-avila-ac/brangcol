@@ -13,6 +13,7 @@ import org.springframework.stereotype.Repository;
 
 import co.brangcol.ventas.model.FiltroVentas;
 import co.brangcol.ventas.model.LineaVenta;
+import co.brangcol.ventas.model.NotaVenta;
 import co.brangcol.ventas.model.Pagina;
 import co.brangcol.ventas.model.PagoVenta;
 import co.brangcol.ventas.model.VentaEncabezado;
@@ -112,16 +113,31 @@ public class VentaConsultaRepository {
 				rs.getBigDecimal("total")), codigo);
 	}
 
-	// Pagos por medio (efectivo, Nequi...) y lo cruzado con saldo a favor o notas
+	// Pagos de la factura: si el recibo se uso solo en esta factura, una fila por medio (efectivo, Nequi...);
+	// si se repartio entre varias, una fila con lo que se aplico aqui. Tambien saldo a favor y notas credito
 	public List<PagoVenta> pagos(String codigo) {
 		return jdbc.query("""
-				select 'PAGO' as origen, p.numero, p.fecha, mp.nombre as medio, cd.nombre as cuenta, pm.referencia, pm.valor, pm.id as orden
+				select 'PAGO' as origen, p.numero, a.fecha, mp.nombre as medio, cd.nombre as cuenta, pm.referencia, pm.valor, pm.id as orden
 				from ventas.factura f
 				join cartera.aplicacion a on a.empresa_id = f.empresa_id and a.factura_id = f.id and a.origen = 'PAGO' and not a.anulada
-				join cartera.pago p on p.empresa_id = a.empresa_id and p.id = a.pago_id
+				join cartera.pago p on p.empresa_id = a.empresa_id and p.id = a.pago_id and p.valor_total = a.valor
 				join cartera.pago_medio pm on pm.empresa_id = p.empresa_id and pm.pago_id = p.id
 				join tesoreria.medio_pago mp on mp.empresa_id = pm.empresa_id and mp.id = pm.medio_pago_id
 				join tesoreria.cuenta_dinero cd on cd.empresa_id = pm.empresa_id and cd.id = pm.cuenta_dinero_id
+				where f.codigo = ?
+				union all
+				select 'PAGO', p.numero, a.fecha,
+				       (select string_agg(mp.nombre, ' y ' order by pm.id) from cartera.pago_medio pm
+				        join tesoreria.medio_pago mp on mp.empresa_id = pm.empresa_id and mp.id = pm.medio_pago_id
+				        where pm.empresa_id = p.empresa_id and pm.pago_id = p.id),
+				       (select string_agg(distinct cd.nombre, ', ') from cartera.pago_medio pm
+				        join tesoreria.cuenta_dinero cd on cd.empresa_id = pm.empresa_id and cd.id = pm.cuenta_dinero_id
+				        where pm.empresa_id = p.empresa_id and pm.pago_id = p.id),
+				       (select string_agg(pm.referencia, ', ') from cartera.pago_medio pm where pm.empresa_id = p.empresa_id and pm.pago_id = p.id),
+				       a.valor, a.id
+				from ventas.factura f
+				join cartera.aplicacion a on a.empresa_id = f.empresa_id and a.factura_id = f.id and a.origen = 'PAGO' and not a.anulada
+				join cartera.pago p on p.empresa_id = a.empresa_id and p.id = a.pago_id and p.valor_total <> a.valor
 				where f.codigo = ?
 				union all
 				select a.origen, null, a.fecha, null, null, null, a.valor, a.id
@@ -131,7 +147,18 @@ public class VentaConsultaRepository {
 				order by 3, 8
 				""", (rs, n) -> new PagoVenta(rs.getString("origen"), rs.getString("numero"),
 				rs.getObject("fecha", LocalDate.class), rs.getString("medio"), rs.getString("cuenta"),
-				rs.getString("referencia"), rs.getBigDecimal("valor")), codigo, codigo);
+				rs.getString("referencia"), rs.getBigDecimal("valor")), codigo, codigo, codigo);
+	}
+
+	public List<NotaVenta> notas(String codigo) {
+		return jdbc.query("""
+				select n.codigo, n.numero_completo, n.tipo, n.fecha, n.motivo, n.total
+				from ventas.factura f
+				join ventas.nota n on n.empresa_id = f.empresa_id and n.factura_id = f.id and n.estado = 'EMITIDA'
+				where f.codigo = ?
+				order by n.id
+				""", (rs, n) -> new NotaVenta(rs.getString("codigo"), rs.getString("numero_completo"), rs.getString("tipo"),
+				rs.getObject("fecha", LocalDate.class), rs.getString("motivo"), rs.getBigDecimal("total")), codigo);
 	}
 
 	private static VentaResumen resumen(ResultSet rs) throws SQLException {

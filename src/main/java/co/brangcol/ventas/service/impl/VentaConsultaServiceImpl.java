@@ -49,7 +49,8 @@ public class VentaConsultaServiceImpl implements VentaConsultaService {
 		if (encabezado == null) {
 			throw new NegocioException(HttpStatus.NOT_FOUND, "Venta no encontrada");
 		}
-		return new Venta(encabezado, consultaRepository.lineas(codigo), consultaRepository.pagos(codigo));
+		return new Venta(encabezado, consultaRepository.lineas(codigo), consultaRepository.pagos(codigo),
+				consultaRepository.notas(codigo));
 	}
 
 	@Override

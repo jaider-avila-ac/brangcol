@@ -8,6 +8,7 @@ import org.springframework.stereotype.Component;
 import co.brangcol.shared.web.PageResponse;
 import co.brangcol.ventas.dto.LineaRequest;
 import co.brangcol.ventas.dto.LineaVentaResponse;
+import co.brangcol.ventas.dto.NotaVentaResponse;
 import co.brangcol.ventas.dto.PagoVentaRequest;
 import co.brangcol.ventas.dto.PagoVentaResponse;
 import co.brangcol.ventas.dto.VendedorResponse;
@@ -15,6 +16,7 @@ import co.brangcol.ventas.dto.VentaRequest;
 import co.brangcol.ventas.dto.VentaResponse;
 import co.brangcol.ventas.dto.VentaResumenResponse;
 import co.brangcol.ventas.model.LineaVenta;
+import co.brangcol.ventas.model.NotaVenta;
 import co.brangcol.ventas.model.NuevaLinea;
 import co.brangcol.ventas.model.NuevaVenta;
 import co.brangcol.ventas.model.NuevoPagoVenta;
@@ -82,11 +84,15 @@ public class VentaMapper {
 			pagos.add(new PagoVentaResponse(p.origen(), p.numero(), p.fecha(), p.medio(), p.cuenta(), p.referencia(),
 					p.valor()));
 		}
+		List<NotaVentaResponse> notas = new ArrayList<>();
+		for (NotaVenta n : venta.notas()) {
+			notas.add(new NotaVentaResponse(n.codigo(), n.numero(), n.tipo(), n.fecha(), n.motivo(), n.total()));
+		}
 		return new VentaResponse(e.codigo(), e.numero(), e.clase(), e.fecha(), e.emitidaEn(), e.clienteCodigo(),
 				e.cliente(), e.clienteDocumento(), e.clienteDireccion(), e.clienteMunicipio(), e.clienteTelefono(),
 				e.clienteCorreo(), e.consumidorFinal(), e.vendedor(), e.bodega(), e.cotizacion(), e.cotizacionNumero(),
 				e.formaPago(), e.vencimiento(), e.estado(), e.estadoPago(), e.subtotal(), e.descuento(), e.impuesto(),
-				e.total(), e.pagado(), e.saldo(), e.observaciones(), e.motivoAnulacion(), lineas, pagos);
+				e.total(), e.pagado(), e.saldo(), e.observaciones(), e.motivoAnulacion(), lineas, pagos, notas);
 	}
 
 	public List<VendedorResponse> aVendedores(List<Vendedor> vendedores) {
