@@ -8,7 +8,7 @@ import co.brangcol.inventario.model.NuevoDesperdicio;
 
 public interface DesperdicioService {
 
-	List<Desperdicio> listar(LocalDate desde, LocalDate hasta, String venta);
+	List<Desperdicio> listar(LocalDate desde, LocalDate hasta);
 
 	Desperdicio registrar(NuevoDesperdicio nuevo);
 

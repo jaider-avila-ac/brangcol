@@ -37,13 +37,13 @@ public class DesperdicioServiceImpl implements DesperdicioService {
 
 	@Override
 	@Transactional(readOnly = true)
-	public List<Desperdicio> listar(LocalDate desde, LocalDate hasta, String venta) {
+	public List<Desperdicio> listar(LocalDate desde, LocalDate hasta) {
 		LocalDate fin = hasta == null ? LocalDate.now() : hasta;
 		LocalDate inicio = desde == null ? fin.withDayOfMonth(1) : desde;
 		if (inicio.isAfter(fin) || inicio.plusDays(MAXIMO_DIAS).isBefore(fin)) {
 			fallar("Elija un periodo de hasta " + MAXIMO_DIAS + " días");
 		}
-		return desperdicioRepository.listar(inicio, fin, opcional(venta, "La venta no es válida"));
+		return desperdicioRepository.listar(inicio, fin);
 	}
 
 	@Override
@@ -65,7 +65,6 @@ public class DesperdicioServiceImpl implements DesperdicioService {
 		json.put("item", d.item());
 		json.put("cantidad", d.cantidad());
 		json.put("en", d.en());
-		json.put("venta", opcional(d.venta(), "La venta no es válida"));
 		json.put("bodega", opcional(d.bodega(), "La bodega no es válida"));
 		json.put("motivo", d.motivo());
 		json.put("fecha", d.fecha() == null ? null : d.fecha().toString());

@@ -100,14 +100,13 @@ public class CatalogoReportes {
 	// Desperdicio por mes y material: lo que se carga a trabajos y lo que es perdida
 	private void agregarDesperdicio() {
 		reportes.add(new DefinicionReporte("desperdicio", "Desperdicio de material",
-				"Material desperdiciado por mes, a su costo: lo de trabajos va al costo de la venta y lo demás es pérdida",
+				"Material desperdiciado por mes, a su costo (pérdida por desperdicio)",
 				"Compras e inventario", true, true, """
-						select mes, material, unidad, cantidad, coalesce(en_trabajos, 0) as en_trabajos, coalesce(perdida, 0) as perdida, total
+						select mes, material, unidad, cantidad, veces, total
 						from reportes.desperdicio_por_material(?, ?)
 						""", List.of(new Columna("mes", "Mes", FECHA), new Columna("material", "Material", TEXTO),
 						new Columna("unidad", "Unidad", TEXTO), new Columna("cantidad", "Cantidad", CANTIDAD),
-						new Columna("en_trabajos", "En trabajos", DINERO), new Columna("perdida", "Pérdida", DINERO),
-						new Columna("total", "Total", DINERO))));
+						new Columna("veces", "Registros", ENTERO), new Columna("total", "Pérdida", DINERO))));
 	}
 
 	public List<DefinicionReporte> todos() {

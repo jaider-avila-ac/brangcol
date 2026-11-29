@@ -11,12 +11,12 @@ import co.brangcol.inventario.model.NuevoDesperdicio;
 public class DesperdicioMapper {
 
 	public NuevoDesperdicio aNuevo(DesperdicioRequest r) {
-		return new NuevoDesperdicio(r.item(), r.cantidad(), r.en(), r.venta(), r.bodega(), r.motivo(), r.fecha());
+		return new NuevoDesperdicio(r.item(), r.cantidad(), r.en(), r.bodega(), r.motivo(), r.fecha());
 	}
 
 	public DesperdicioResponse aRespuesta(Desperdicio d) {
 		return new DesperdicioResponse(d.codigo(), d.fecha(), d.material(), d.unidad(), d.cantidad(), d.cantidadEscrita(),
-				d.unidadEscrita(), d.costo(), d.venta(), d.ventaNumero(), d.motivo(), d.estado(), d.bodega());
+				d.unidadEscrita(), d.costo(), d.motivo(), d.estado(), d.bodega());
 	}
 
 }

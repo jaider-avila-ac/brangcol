@@ -87,10 +87,10 @@ class CuentaAbiertaFlujoTest extends PruebaIntegracion {
 			.andExpect(jsonPath("$.total").value(100000.0))
 			.andExpect(jsonPath("$.saldo").value(60000.0));
 
-		// Desperdicio de 25 cm en ese trabajo y otro suelto que se anula
+		// Desperdicio: se registra cuando se quiera, sin trabajo ni cliente; uno se anula
 		mvc.perform(json(post("/api/v1/inventario/desperdicios").cookie(admin), """
-				{"item":"%s","cantidad":25,"en":"CM","venta":"%s"}
-				""".formatted(vinilo, factura)))
+				{"item":"%s","cantidad":25,"en":"CM"}
+				""".formatted(vinilo)))
 			.andExpect(status().isCreated())
 			.andExpect(jsonPath("$.cantidad").value(0.25))
 			.andExpect(jsonPath("$.costo").value(2500.0));
@@ -100,9 +100,9 @@ class CuentaAbiertaFlujoTest extends PruebaIntegracion {
 		mvc.perform(json(post("/api/v1/inventario/desperdicios/" + suelto + "/anular").cookie(admin), """
 				{"motivo":"Error"}
 				""")).andExpect(jsonPath("$.estado").value("ANULADO"));
-		mvc.perform(get("/api/v1/inventario/desperdicios?venta=" + factura).cookie(admin)).andExpect(jsonPath("$.length()").value(1));
+		mvc.perform(get("/api/v1/inventario/desperdicios").cookie(admin)).andExpect(jsonPath("$.length()").value(2));
 		mvc.perform(get("/api/v1/reportes/desperdicio").cookie(admin))
-			.andExpect(jsonPath("$.filas[0].en_trabajos").value(2500.0));
+			.andExpect(jsonPath("$.filas[0].total").value(2500.0));
 	}
 
 	private String texto(ResultActions resultado) throws Exception {

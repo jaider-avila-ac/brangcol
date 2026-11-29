@@ -34,8 +34,8 @@ public class DesperdicioController {
 
 	@GetMapping
 	public List<DesperdicioResponse> listar(@RequestParam(required = false) LocalDate desde,
-			@RequestParam(required = false) LocalDate hasta, @RequestParam(required = false) String venta) {
-		return desperdicioService.listar(desde, hasta, venta).stream().map(desperdicioMapper::aRespuesta).toList();
+			@RequestParam(required = false) LocalDate hasta) {
+		return desperdicioService.listar(desde, hasta).stream().map(desperdicioMapper::aRespuesta).toList();
 	}
 
 	@PostMapping

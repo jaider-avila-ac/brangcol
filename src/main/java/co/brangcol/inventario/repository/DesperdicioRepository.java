@@ -15,13 +15,12 @@ public class DesperdicioRepository {
 
 	private static final String CONSULTA = """
 			select d.codigo, d.fecha, i.nombre as material, u.nombre as unidad, d.cantidad_base, d.cantidad_escrita,
-			       d.unidad_escrita, d.costo_total, f.codigo as venta, f.numero_completo as venta_numero, d.motivo, d.estado,
+			       d.unidad_escrita, d.costo_total, d.motivo, d.estado,
 			       b.nombre as bodega
 			from inventario.desperdicio d
 			join producto.item i on i.empresa_id = d.empresa_id and i.id = d.item_id
 			join parametro.unidad_medida u on u.id = i.unidad_base_id
 			join inventario.bodega b on b.empresa_id = d.empresa_id and b.id = d.bodega_id
-			left join ventas.factura f on f.empresa_id = d.empresa_id and f.id = d.factura_id
 			""";
 
 	private final JdbcTemplate jdbc;
@@ -38,12 +37,12 @@ public class DesperdicioRepository {
 		jdbc.queryForObject("select 1 from inventario.anular_desperdicio(?, ?)", Integer.class, codigo, motivo);
 	}
 
-	public List<Desperdicio> listar(LocalDate desde, LocalDate hasta, String venta) {
+	public List<Desperdicio> listar(LocalDate desde, LocalDate hasta) {
 		return jdbc.query(CONSULTA + """
-				where d.fecha between ? and ? and (cast(? as varchar) is null or f.codigo = cast(? as varchar))
+				where d.fecha between ? and ?
 				order by d.fecha desc, d.id desc
 				limit 500
-				""", (rs, n) -> leer(rs), desde, hasta, venta, venta);
+				""", (rs, n) -> leer(rs), desde, hasta);
 	}
 
 	public Desperdicio obtener(String codigo) {
@@ -54,8 +53,7 @@ public class DesperdicioRepository {
 	private static Desperdicio leer(ResultSet rs) throws SQLException {
 		return new Desperdicio(rs.getString("codigo"), rs.getObject("fecha", LocalDate.class), rs.getString("material"),
 				rs.getString("unidad"), rs.getBigDecimal("cantidad_base"), rs.getBigDecimal("cantidad_escrita"),
-				rs.getString("unidad_escrita"), rs.getBigDecimal("costo_total"), rs.getString("venta"),
-				rs.getString("venta_numero"), rs.getString("motivo"), rs.getString("estado"), rs.getString("bodega"));
+				rs.getString("unidad_escrita"), rs.getBigDecimal("costo_total"), rs.getString("motivo"), rs.getString("estado"), rs.getString("bodega"));
 	}
 
 }
