@@ -201,17 +201,14 @@ Sin proveedor, la compra de contado queda a nombre de "Proveedores varios" (se c
 | PUT | `/cotizaciones/{codigo}` | Corrige una cotizacion emitida mientras no se haya facturado; la version anterior queda guardada |
 | POST | `/cotizaciones/{codigo}/anular` | Anula la cotizacion (`{motivo}`) |
 
-Cada linea de producto acepta tambien `ancho` y `alto` en cm (productos por medida), `acabado` y `materiales` (`item`, `cantidad`, `en`: `CM`, `MM`, `M`, `G`, `KG`, `ML`, `L`, `CM2`, `M2`): el material usado sale del inventario al emitir, suma al costo y no sale impreso.
+Cada linea de producto acepta tambien `ancho` y `alto` en cm (productos por medida) y `materiales` (`item`, `cantidad`, `en`: `CM`, `MM`, `M`, `G`, `KG`, `ML`, `L`, `CM2`, `M2`): el material usado sale del inventario al emitir, suma al costo y no sale impreso.
 
-### Productos por medida, acabados y multiplicadores
+### Productos por medida y multiplicadores
 
 | Metodo | Ruta | Uso |
 |---|---|---|
-| GET, PUT | `/productos/{codigo}/medida` | Como se cobra: `formaCobro` (`UNIDAD` o `AREA` por cm²), `anchoRollo` en cm (inventario en metros; se cobra siempre el ancho completo del rollo), `valorCm2` y `usaMultiplicadores`. Devuelve `costoUnidad` a quien puede ver costos |
-| POST | `/productos/medida/calcular` | Calculadora: `item`, `ancho`, `alto`, `acabado`, `valorCm2` → medidas cobradas, base, precios con cada multiplicador, consumo y `costo` (solo a quien puede ver costos) |
-| GET, PUT | `/productos/medida/multiplicadores` | Multiplicadores de la empresa (`{multiplicadores: [2, 3, 4]}`) |
-| GET, POST | `/productos/acabados` | Acabados con su `valorCm2` y el `material` que gastan de la misma medida |
-| PUT | `/productos/acabados/{codigo}` | Cambia un acabado |
+| GET, PUT | `/productos/{codigo}/medida` | Como se cobra: `formaCobro` (`UNIDAD` o `AREA` por cm²), `anchoRollo` en cm (inventario en metros; se cobra siempre el ancho completo del rollo), `valorCm2` y `multiplicadores` del producto (`[2, 3, 4]`, vacío si no usa). Devuelve `costoUnidad` a quien puede ver costos |
+| POST | `/productos/medida/calcular` | Calculadora: `item`, `ancho`, `alto`, `valorCm2` → medidas cobradas, base, precios con cada multiplicador, consumo y `costo` (solo a quien puede ver costos) |
 
 ### Cuentas abiertas (`/api/v1/ventas/cuentas`)
 

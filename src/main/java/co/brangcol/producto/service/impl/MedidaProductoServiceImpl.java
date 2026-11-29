@@ -47,7 +47,7 @@ public class MedidaProductoServiceImpl implements MedidaProductoService {
 		}
 		BigDecimal ancho = null;
 		BigDecimal valor = null;
-		boolean multiplicadores = false;
+		List<BigDecimal> multiplicadores = List.of();
 		if ("AREA".equals(m.formaCobro())) {
 			if (m.valorCm2() == null || m.valorCm2().signum() < 0) {
 				fallar("Escriba el valor del centímetro cuadrado");
@@ -62,7 +62,7 @@ public class MedidaProductoServiceImpl implements MedidaProductoService {
 			}
 			ancho = m.anchoRollo();
 			valor = m.valorCm2();
-			multiplicadores = m.usaMultiplicadores();
+			multiplicadores = limpiar(m.multiplicadores());
 		}
 		if (medidaRepository.guardar(codigo, new MedidaProducto(m.formaCobro(), ancho, valor, multiplicadores, null)) == 0) {
 			throw new NegocioException(HttpStatus.NOT_FOUND, "Producto no encontrado");
@@ -70,22 +70,15 @@ public class MedidaProductoServiceImpl implements MedidaProductoService {
 		return medidaRepository.obtener(codigo);
 	}
 
-	@Override
-	@Transactional(readOnly = true)
-	public List<BigDecimal> multiplicadores() {
-		return medidaRepository.multiplicadores();
-	}
-
-	@Override
-	@Transactional
-	public List<BigDecimal> guardarMultiplicadores(List<BigDecimal> multiplicadores) {
-		if (multiplicadores == null || multiplicadores.isEmpty()) {
-			fallar("Escriba al menos un multiplicador");
+	// Sin repetidos y en orden; vacia si no usa multiplicadores
+	private List<BigDecimal> limpiar(List<BigDecimal> multiplicadores) {
+		List<BigDecimal> ordenados = new ArrayList<>();
+		if (multiplicadores == null) {
+			return ordenados;
 		}
 		if (multiplicadores.size() > MAXIMO_MULTIPLICADORES) {
 			fallar("Hasta " + MAXIMO_MULTIPLICADORES + " multiplicadores");
 		}
-		List<BigDecimal> ordenados = new ArrayList<>();
 		for (BigDecimal m : multiplicadores) {
 			if (m == null || m.signum() <= 0 || m.compareTo(MAXIMO_MULTIPLICADOR) > 0) {
 				fallar("Cada multiplicador va de 0 a 100");
@@ -96,8 +89,7 @@ public class MedidaProductoServiceImpl implements MedidaProductoService {
 			}
 		}
 		ordenados.sort(null);
-		medidaRepository.guardarMultiplicadores(ordenados);
-		return medidaRepository.multiplicadores();
+		return ordenados;
 	}
 
 	private void fallar(String mensaje) {

@@ -128,7 +128,7 @@ public class VentaJson {
 		return json;
 	}
 
-	// Medidas en centimetros, acabado y material usado (25 cm, 250 ml)
+	// Medidas en centimetros y material usado (25 cm, 250 ml)
 	private void medida(NuevaLinea l, Map<String, Object> linea) {
 		if (l.ancho() != null) {
 			linea.put("ancho", positivo(l.ancho(), "El ancho debe ser mayor que cero"));
@@ -136,7 +136,6 @@ public class VentaJson {
 		if (l.alto() != null) {
 			linea.put("alto", positivo(l.alto(), "El largo debe ser mayor que cero"));
 		}
-		linea.put("acabado", codigoOpcional(l.acabado(), "El acabado no es válido"));
 		if (l.materiales() == null || l.materiales().isEmpty()) {
 			return;
 		}

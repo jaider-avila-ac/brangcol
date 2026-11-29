@@ -20,21 +20,23 @@ public class MedidaProductoRepository {
 
 	public MedidaProducto obtener(String codigo) {
 		List<MedidaProducto> medidas = jdbc.query("""
-				select forma_cobro, ancho_rollo_cm, valor_cm2, usa_multiplicadores,
+				select forma_cobro, ancho_rollo_cm, valor_cm2, multiplicadores,
 				       case when plataforma.tiene_permiso('ventas:costo:ver') or plataforma.tiene_permiso('productos:item:gestionar')
 				            then costo_promedio end as costo_promedio
 				from producto.item where codigo = ?
 				""", (rs, n) -> new MedidaProducto(rs.getString("forma_cobro"), rs.getBigDecimal("ancho_rollo_cm"),
-				rs.getBigDecimal("valor_cm2"), rs.getBoolean("usa_multiplicadores"), rs.getBigDecimal("costo_promedio")),
+				rs.getBigDecimal("valor_cm2"), lista((Object[]) rs.getArray("multiplicadores").getArray()),
+				rs.getBigDecimal("costo_promedio")),
 				codigo);
 		return medidas.isEmpty() ? null : medidas.get(0);
 	}
 
 	public int guardar(String codigo, MedidaProducto m) {
 		return jdbc.update("""
-				update producto.item set forma_cobro = ?, ancho_rollo_cm = ?, valor_cm2 = ?, usa_multiplicadores = ?
+				update producto.item set forma_cobro = ?, ancho_rollo_cm = ?, valor_cm2 = ?,
+				       multiplicadores = string_to_array(?, ',')::numeric[]
 				where codigo = ?
-				""", m.formaCobro(), m.anchoRollo(), m.valorCm2(), m.usaMultiplicadores(), codigo);
+				""", m.formaCobro(), m.anchoRollo(), m.valorCm2(), texto(m.multiplicadores()), codigo);
 	}
 
 	public String unidad(String codigo) {
@@ -45,18 +47,20 @@ public class MedidaProductoRepository {
 		return unidades.isEmpty() ? null : unidades.get(0);
 	}
 
-	public List<BigDecimal> multiplicadores() {
-		return jdbc.queryForList("select unnest(multiplicadores) from plataforma.empresa_configuracion",
-				BigDecimal.class);
+	private static List<BigDecimal> lista(Object[] valores) {
+		List<BigDecimal> lista = new ArrayList<>();
+		for (Object v : valores) {
+			lista.add(((BigDecimal) v).stripTrailingZeros());
+		}
+		return lista;
 	}
 
-	public void guardarMultiplicadores(List<BigDecimal> multiplicadores) {
+	private static String texto(List<BigDecimal> multiplicadores) {
 		List<String> textos = new ArrayList<>();
 		for (BigDecimal m : multiplicadores) {
 			textos.add(m.toPlainString());
 		}
-		jdbc.update("update plataforma.empresa_configuracion set multiplicadores = string_to_array(?, ',')::numeric[]",
-				String.join(",", textos));
+		return String.join(",", textos);
 	}
 
 	public String calcular(String json) {

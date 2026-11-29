@@ -12,7 +12,7 @@ import org.springframework.stereotype.Repository;
 import co.brangcol.ventas.model.MaterialLinea;
 import co.brangcol.ventas.model.MedidaLinea;
 
-// Medidas, acabado y material usado de las lineas de una venta o cotizacion, por orden de linea
+// Medidas y material usado de las lineas de una venta o cotizacion, por orden de linea
 @Repository
 public class MedidaLineaRepository {
 
@@ -24,10 +24,9 @@ public class MedidaLineaRepository {
 
 	public Map<Integer, MedidaLinea> deVenta(String codigo) {
 		return leer("""
-				select l.orden, l.ancho, l.alto, a.codigo as acabado, a.nombre as acabado_nombre
+				select l.orden, l.ancho, l.alto
 				from ventas.factura d
 				join ventas.factura_linea l on l.empresa_id = d.empresa_id and l.factura_id = d.id
-				left join producto.acabado a on a.empresa_id = l.empresa_id and a.id = l.acabado_id
 				where d.codigo = ?
 				""", """
 				select l.orden, i.codigo as item, i.nombre, m.cantidad_base, u.nombre as unidad, m.origen
@@ -43,10 +42,9 @@ public class MedidaLineaRepository {
 
 	public Map<Integer, MedidaLinea> deCotizacion(String codigo) {
 		return leer("""
-				select l.orden, l.ancho, l.alto, a.codigo as acabado, a.nombre as acabado_nombre
+				select l.orden, l.ancho, l.alto
 				from ventas.cotizacion d
 				join ventas.cotizacion_linea l on l.empresa_id = d.empresa_id and l.cotizacion_id = d.id
-				left join producto.acabado a on a.empresa_id = l.empresa_id and a.id = l.acabado_id
 				where d.codigo = ?
 				""", """
 				select l.orden, i.codigo as item, i.nombre, m.cantidad_base, u.nombre as unidad, m.origen
@@ -72,9 +70,8 @@ public class MedidaLineaRepository {
 			BigDecimal ancho = rs.getBigDecimal("ancho");
 			BigDecimal alto = rs.getBigDecimal("alto");
 			List<MaterialLinea> usados = materiales.getOrDefault(rs.getInt("orden"), List.of());
-			if (ancho != null || alto != null || rs.getString("acabado") != null || !usados.isEmpty()) {
-				medidas.put(rs.getInt("orden"), new MedidaLinea(ancho, alto, rs.getString("acabado"),
-						rs.getString("acabado_nombre"), usados));
+			if (ancho != null || alto != null || !usados.isEmpty()) {
+				medidas.put(rs.getInt("orden"), new MedidaLinea(ancho, alto, usados));
 			}
 		}, codigo);
 		return medidas;

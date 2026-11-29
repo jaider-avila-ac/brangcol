@@ -60,7 +60,7 @@ public class VentaMapper {
 				}
 			}
 			nuevas.add(new NuevaLinea(l.item(), l.presentacion(), l.cantidad(), l.precio(), l.descuento(),
-					l.descripcion(), l.impuesto(), l.cotizacionLinea(), l.ancho(), l.alto(), l.acabado(), materiales));
+					l.descripcion(), l.impuesto(), l.cotizacionLinea(), l.ancho(), l.alto(), materiales));
 		}
 		return nuevas;
 	}
@@ -73,7 +73,7 @@ public class VentaMapper {
 		for (MaterialLinea x : m.materiales()) {
 			materiales.add(new MaterialLineaResponse(x.item(), x.nombre(), x.cantidad(), x.unidad(), x.origen()));
 		}
-		return new MedidaLineaResponse(m.ancho(), m.alto(), m.acabado(), m.acabadoNombre(), materiales);
+		return new MedidaLineaResponse(m.ancho(), m.alto(), materiales);
 	}
 
 	public VentaResumenResponse aResumen(VentaResumen v) {

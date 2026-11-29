@@ -63,7 +63,7 @@ class MedidaFlujoTest extends PruebaIntegracion {
 
 		// Rollo de 120 cm a 2 el cm2 con multiplicadores; un rollo en litros no se permite
 		mvc.perform(json(put("/api/v1/productos/" + vinilo + "/medida").cookie(admin), """
-				{"formaCobro":"AREA","anchoRollo":120,"valorCm2":2,"usaMultiplicadores":true}
+				{"formaCobro":"AREA","anchoRollo":120,"valorCm2":2,"multiplicadores":[2,3,4,5,7,8]}
 				""")).andExpect(status().isOk()).andExpect(jsonPath("$.anchoRollo").value(120));
 		mvc.perform(json(put("/api/v1/productos/" + tinta + "/medida").cookie(admin), """
 				{"formaCobro":"AREA","anchoRollo":100,"valorCm2":1}
@@ -73,24 +73,20 @@ class MedidaFlujoTest extends PruebaIntegracion {
 				""")).andExpect(status().isBadRequest());
 		mvc.perform(get("/api/v1/productos/" + vinilo).cookie(admin)).andExpect(jsonPath("$.formaCobro").value("AREA"));
 
-		String laminado = leer(mvc.perform(json(post("/api/v1/productos/acabados").cookie(admin), """
-				{"nombre":"Laminado","valorCm2":0.5,"material":"%s"}
-				""".formatted(transparente))).andExpect(status().isOk()), "$[0].codigo");
-		mvc.perform(json(post("/api/v1/productos/acabados").cookie(admin), """
-				{"nombre":"laminado","valorCm2":1}
-				""")).andExpect(status().isConflict());
-
-		// 115 x 80 se cobra 120 x 80; con laminado suma 0.5 por cm2
+		// 115 x 80 se cobra 120 x 80 a 2 el cm2, con los multiplicadores del producto
 		mvc.perform(json(post("/api/v1/productos/medida/calcular").cookie(admin), """
-				{"item":"%s","ancho":115,"alto":80,"acabado":"%s"}
-				""".formatted(vinilo, laminado)))
+				{"item":"%s","ancho":115,"alto":80}
+				""".formatted(vinilo)))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.anchoCobrado").value(120))
-			.andExpect(jsonPath("$.base").value(24000))
+			.andExpect(jsonPath("$.base").value(19200))
 			.andExpect(jsonPath("$.precios.length()").value(6));
-		mvc.perform(json(put("/api/v1/productos/medida/multiplicadores").cookie(admin), """
-				{"multiplicadores":[5,2,3,2]}
+		mvc.perform(json(put("/api/v1/productos/" + transparente + "/medida").cookie(admin), """
+				{"formaCobro":"AREA","anchoRollo":120,"valorCm2":1,"multiplicadores":[5,2,3,2]}
 				""")).andExpect(jsonPath("$.multiplicadores.length()").value(3));
+		mvc.perform(json(put("/api/v1/productos/" + transparente + "/medida").cookie(admin), """
+				{"formaCobro":"AREA","valorCm2":1,"multiplicadores":[0]}
+				""")).andExpect(status().isBadRequest());
 
 		String cliente = leer(mvc.perform(json(post("/api/v1/terceros").cookie(admin), """
 				{"tipoPersona":"JURIDICA","tipoDocumento":"31","numeroDocumento":"900777222","razonSocial":"Publicidad Norte",
@@ -98,13 +94,13 @@ class MedidaFlujoTest extends PruebaIntegracion {
 				""")).andExpect(status().isCreated()), "$.codigo");
 		String venta = texto(mvc.perform(json(post("/api/v1/ventas").cookie(admin), """
 				{"cliente":"%s","formaPago":"CREDITO","lineas":[
-				  {"item":"%s","ancho":115,"alto":80,"acabado":"%s","cantidad":2,"precio":96000,"descripcion":"Aviso laminado"},
+				  {"item":"%s","ancho":115,"alto":80,"cantidad":2,"precio":96000,"descripcion":"Aviso laminado","materiales":[{"item":"%s","cantidad":160,"en":"CM"}]},
 				  {"descripcion":"Diseño","cantidad":1,"precio":50000,"materiales":[{"item":"%s","cantidad":250,"en":"ML"}]},
 				  {"item":"%s","cantidad":1,"precio":100000}],
 				 "pagos":[]}
-				""".formatted(cliente, vinilo, laminado, tinta, acrilico))).andExpect(status().isCreated()));
+				""".formatted(cliente, vinilo, transparente, tinta, acrilico))).andExpect(status().isCreated()));
 		assertEquals(342000.0, ((Number) JsonPath.read(venta, "$.total")).doubleValue());
-		assertEquals("Laminado", JsonPath.read(venta, "$.lineas[0].medida.acabadoNombre"));
+		assertEquals(1.6, ((Number) JsonPath.read(venta, "$.lineas[0].medida.materiales[0].cantidad")).doubleValue());
 		assertEquals(0.25, ((Number) JsonPath.read(venta, "$.lineas[1].medida.materiales[0].cantidad")).doubleValue());
 
 		mvc.perform(get("/api/v1/ventas/reglas-precio").cookie(admin))

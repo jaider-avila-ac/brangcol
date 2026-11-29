@@ -36,14 +36,10 @@ public class CalculadoraMedidaServiceImpl implements CalculadoraMedidaService {
 		if (c.item() == null || !CODIGO.matcher(c.item()).matches()) {
 			fallar("Elija el producto");
 		}
-		if (c.acabado() != null && !c.acabado().isBlank() && !CODIGO.matcher(c.acabado()).matches()) {
-			fallar("El acabado no es válido");
-		}
 		Map<String, Object> json = new LinkedHashMap<>();
 		json.put("item", c.item());
 		json.put("ancho", c.ancho());
 		json.put("alto", c.alto());
-		json.put("acabado", c.acabado() == null || c.acabado().isBlank() ? null : c.acabado());
 		json.put("valorCm2", c.valorCm2());
 		return jsonMapper.readTree(medidaRepository.calcular(jsonMapper.writeValueAsString(json)));
 	}
