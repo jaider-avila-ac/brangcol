@@ -28,9 +28,13 @@ public class MedidaProductoRepository {
 				""", (rs, n) -> new MedidaFija(rs.getBigDecimal("ancho_cm"), rs.getBigDecimal("alto_cm"),
 				rs.getBigDecimal("precio")), codigo);
 		List<MedidaProducto> medidas = jdbc.query("""
-				select forma_cobro, ancho_rollo_cm, valor_cm2, usa_multiplicadores from producto.item where codigo = ?
+				select forma_cobro, ancho_rollo_cm, valor_cm2, usa_multiplicadores,
+				       case when plataforma.tiene_permiso('ventas:costo:ver') or plataforma.tiene_permiso('productos:item:gestionar')
+				            then costo_promedio end as costo_promedio
+				from producto.item where codigo = ?
 				""", (rs, n) -> new MedidaProducto(rs.getString("forma_cobro"), rs.getBigDecimal("ancho_rollo_cm"),
-				rs.getBigDecimal("valor_cm2"), rs.getBoolean("usa_multiplicadores"), fijas), codigo);
+				rs.getBigDecimal("valor_cm2"), rs.getBoolean("usa_multiplicadores"), fijas, rs.getBigDecimal("costo_promedio")),
+				codigo);
 		return medidas.isEmpty() ? null : medidas.get(0);
 	}
 

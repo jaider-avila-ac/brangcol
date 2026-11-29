@@ -28,7 +28,7 @@ public class MedidaProductoMapper {
 			}
 		}
 		return new MedidaProducto(r.formaCobro(), r.anchoRollo(), r.valorCm2(),
-				Boolean.TRUE.equals(r.usaMultiplicadores()), fijas);
+				Boolean.TRUE.equals(r.usaMultiplicadores()), fijas, null);
 	}
 
 	public MedidaProductoResponse aRespuesta(MedidaProducto m) {
@@ -36,7 +36,8 @@ public class MedidaProductoMapper {
 		for (MedidaFija f : m.medidasFijas()) {
 			fijas.add(new MedidaFijaDto(f.ancho(), f.alto(), f.precio()));
 		}
-		return new MedidaProductoResponse(m.formaCobro(), m.anchoRollo(), m.valorCm2(), m.usaMultiplicadores(), fijas);
+		return new MedidaProductoResponse(m.formaCobro(), m.anchoRollo(), m.valorCm2(), m.usaMultiplicadores(), fijas,
+				m.costoUnidad());
 	}
 
 	public DatosAcabado aAcabado(AcabadoRequest r) {

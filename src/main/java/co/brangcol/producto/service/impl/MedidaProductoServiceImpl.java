@@ -72,7 +72,7 @@ public class MedidaProductoServiceImpl implements MedidaProductoService {
 		if ("MEDIDA_FIJA".equals(m.formaCobro())) {
 			fijas = validarFijas(m.medidasFijas());
 		}
-		if (medidaRepository.guardar(codigo, new MedidaProducto(m.formaCobro(), ancho, valor, multiplicadores, fijas)) == 0) {
+		if (medidaRepository.guardar(codigo, new MedidaProducto(m.formaCobro(), ancho, valor, multiplicadores, fijas, null)) == 0) {
 			throw new NegocioException(HttpStatus.NOT_FOUND, "Producto no encontrado");
 		}
 		return medidaRepository.obtener(codigo);

@@ -107,6 +107,12 @@ class MedidaFlujoTest extends PruebaIntegracion {
 		assertEquals("Laminado", JsonPath.read(venta, "$.lineas[0].medida.acabadoNombre"));
 		assertEquals(0.25, ((Number) JsonPath.read(venta, "$.lineas[1].medida.materiales[0].cantidad")).doubleValue());
 
+		mvc.perform(get("/api/v1/ventas/reglas-precio").cookie(admin))
+			.andExpect(jsonPath("$.veCosto").value(true))
+			.andExpect(jsonPath("$.autoriza").value(true));
+		mvc.perform(json(post("/api/v1/productos/medida/calcular").cookie(admin), """
+				{"item":"%s","alto":100}
+				""".formatted(vinilo))).andExpect(jsonPath("$.costo").value(10000.0));
 		mvc.perform(get("/api/v1/inventario/existencias?texto=Vinilo").cookie(admin))
 			.andExpect(jsonPath("$.content[?(@.nombre == 'Vinilo blanco 120')].cantidad").value(48.4))
 			.andExpect(jsonPath("$.content[?(@.nombre == 'Vinilo transparente 120')].cantidad").value(48.4));

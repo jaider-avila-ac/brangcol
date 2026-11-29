@@ -21,7 +21,7 @@ public class ConfiguracionRepository {
 	public ConfiguracionEmpresa obtener() {
 		return jdbc.queryForObject("""
 				select decimales_cantidad, decimales_precio, controla_inventario, permite_inventario_negativo,
-				       max_sesiones_por_usuario, minutos_inactividad, aplicacion_pagos
+				       max_sesiones_por_usuario, minutos_inactividad, aplicacion_pagos, rebaja_maxima
 				from plataforma.empresa_configuracion
 				""", new ConfiguracionMapper());
 	}
@@ -30,11 +30,11 @@ public class ConfiguracionRepository {
 		jdbc.update("""
 				update plataforma.empresa_configuracion
 				set decimales_cantidad = ?, decimales_precio = ?, controla_inventario = ?, permite_inventario_negativo = ?,
-				    max_sesiones_por_usuario = ?, minutos_inactividad = ?, aplicacion_pagos = ?
+				    max_sesiones_por_usuario = ?, minutos_inactividad = ?, aplicacion_pagos = ?, rebaja_maxima = ?
 				""", configuracion.decimalesCantidad(), configuracion.decimalesPrecio(),
 				configuracion.controlaInventario(), configuracion.permiteInventarioNegativo(),
 				configuracion.maxSesionesPorUsuario(), configuracion.minutosInactividad(),
-				configuracion.aplicacionPagos());
+				configuracion.aplicacionPagos(), configuracion.rebajaMaxima());
 	}
 
 	private static final class ConfiguracionMapper implements RowMapper<ConfiguracionEmpresa> {
@@ -44,7 +44,7 @@ public class ConfiguracionRepository {
 			return new ConfiguracionEmpresa(rs.getInt("decimales_cantidad"), rs.getInt("decimales_precio"),
 					rs.getBoolean("controla_inventario"), rs.getBoolean("permite_inventario_negativo"),
 					rs.getInt("max_sesiones_por_usuario"), rs.getInt("minutos_inactividad"),
-					rs.getString("aplicacion_pagos"));
+					rs.getString("aplicacion_pagos"), rs.getBigDecimal("rebaja_maxima"));
 		}
 
 	}
