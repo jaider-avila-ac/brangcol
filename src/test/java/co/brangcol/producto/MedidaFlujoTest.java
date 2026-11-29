@@ -103,11 +103,11 @@ class MedidaFlujoTest extends PruebaIntegracion {
 		assertEquals(342000.0, ((Number) JsonPath.read(venta, "$.total")).doubleValue());
 		assertEquals(1.6, ((Number) JsonPath.read(venta, "$.lineas[0].medida.materiales[0].cantidad")).doubleValue());
 
-		// Eliminar: el vendido no se puede (se desactiva); uno sin uso si
+		// Eliminar: el vendido no se puede (se desactiva); uno sin uso si. Sin impuesto si no se envia
 		mvc.perform(delete("/api/v1/productos/" + vinilo).cookie(admin)).andExpect(status().isConflict());
 		String sinUso = leer(mvc.perform(json(post("/api/v1/productos").cookie(admin), """
-				{"tipo":"SIMPLE","nombre":"Creado por error","unidad":"94","precioVenta":0}
-				""")).andExpect(status().isCreated()), "$.codigo");
+				{"tipo":"SIMPLE","nombre":"Creado por error","unidad":"94","precioVenta":0,"impuesto":""}
+				""")).andExpect(status().isCreated()).andExpect(jsonPath("$.impuesto").isEmpty()), "$.codigo");
 		mvc.perform(delete("/api/v1/productos/" + sinUso).cookie(admin)).andExpect(status().isNoContent());
 		mvc.perform(get("/api/v1/productos/" + sinUso).cookie(admin)).andExpect(status().isNotFound());
 		assertEquals(0.25, ((Number) JsonPath.read(venta, "$.lineas[1].medida.materiales[0].cantidad")).doubleValue());
