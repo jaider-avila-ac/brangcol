@@ -40,7 +40,7 @@ public class OrdenCompraMapper {
 				lineas.add(new NuevaLineaOrden(l.item(), l.presentacion(), l.cantidad(), l.costo()));
 			}
 		}
-		return new NuevaOrden(r.proveedor(), r.entrega(), r.bodega(), r.condiciones(), r.observaciones(), lineas);
+		return new NuevaOrden(r.tipo(), r.proveedor(), r.entrega(), r.bodega(), r.condiciones(), r.observaciones(), lineas);
 	}
 
 	public NuevaRecepcion aRecepcion(RecepcionRequest r) {
@@ -57,7 +57,7 @@ public class OrdenCompraMapper {
 	public PageResponse<OrdenResumenResponse> aPagina(Pagina<OrdenResumen> pagina, int numero, int tamano) {
 		List<OrdenResumenResponse> items = new ArrayList<>();
 		for (OrdenResumen o : pagina.items()) {
-			items.add(new OrdenResumenResponse(o.codigo(), o.numero(), o.fecha(), o.entrega(), o.proveedor(), o.estado(),
+			items.add(new OrdenResumenResponse(o.codigo(), o.numero(), o.tipo(), o.fecha(), o.entrega(), o.proveedor(), o.estado(),
 					o.total()));
 		}
 		int paginas = (int) ((pagina.total() + tamano - 1) / tamano);
@@ -71,7 +71,7 @@ public class OrdenCompraMapper {
 			lineas.add(new LineaOrdenResponse(l.orden(), l.item(), l.presentacion(), l.descripcion(), l.cantidad(), l.unidad(),
 					l.costo(), l.impuestoPorcentaje(), l.subtotal(), l.impuesto(), l.total(), l.comprada()));
 		}
-		return new OrdenResponse(e.codigo(), e.numero(), e.revision(), e.fecha(), e.entrega(), e.proveedorCodigo(),
+		return new OrdenResponse(e.codigo(), e.numero(), e.tipo(), e.revision(), e.fecha(), e.entrega(), e.proveedorCodigo(),
 				e.proveedor(), e.proveedorDocumento(), e.proveedorDireccion(), e.proveedorTelefono(), e.proveedorCorreo(),
 				e.bodegaCodigo(), e.bodega(), e.estado(), e.subtotal(), e.impuesto(), e.total(), e.condiciones(),
 				e.observaciones(), e.motivoAnulacion(), lineas, compraMapper.aResumenes(orden.compras()));

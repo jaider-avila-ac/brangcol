@@ -27,10 +27,10 @@ public class OrdenCompraConsultaRepository {
 
 	public Pagina<OrdenResumen> listar(FiltroOrdenes filtro) {
 		StringBuilder sql = new StringBuilder("""
-				select o.codigo, o.numero, o.fecha, o.fecha_entrega, t.nombre_completo as proveedor, o.estado, o.total,
+				select o.codigo, o.numero, o.tipo, o.fecha, o.fecha_entrega, t.nombre_completo as proveedor, o.estado, o.total,
 				       count(*) over () as filas
 				from compras.orden_compra o
-				join tercero.tercero t on t.empresa_id = o.empresa_id and t.id = o.tercero_id
+				left join tercero.tercero t on t.empresa_id = o.empresa_id and t.id = o.tercero_id
 				where true
 				""");
 		List<Object> parametros = new ArrayList<>();
@@ -51,19 +51,19 @@ public class OrdenCompraConsultaRepository {
 
 	public OrdenEncabezado encabezado(String codigo) {
 		List<OrdenEncabezado> encontradas = jdbc.query("""
-				select o.codigo, o.numero, o.revision, o.fecha, o.fecha_entrega, t.codigo as proveedor_codigo, t.nombre_completo as proveedor,
+				select o.codigo, o.numero, o.tipo, o.revision, o.fecha, o.fecha_entrega, t.codigo as proveedor_codigo, t.nombre_completo as proveedor,
 				       case when t.numero_documento is null then null
 				            else td.abreviatura || ' ' || t.numero_documento || coalesce('-' || t.dv, '') end as documento,
 				       concat_ws(', ', t.direccion, m.nombre) as direccion, t.telefono, t.correo,
 				       b.codigo as bodega_codigo, b.nombre as bodega, o.estado, o.subtotal, o.total_impuesto, o.total,
 				       o.condiciones, o.observaciones, o.motivo_anulacion
 				from compras.orden_compra o
-				join tercero.tercero t on t.empresa_id = o.empresa_id and t.id = o.tercero_id
+				left join tercero.tercero t on t.empresa_id = o.empresa_id and t.id = o.tercero_id
 				left join parametro.tipo_documento_identidad td on td.id = t.tipo_documento_id
 				left join parametro.municipio m on m.id = t.municipio_id
 				left join inventario.bodega b on b.empresa_id = o.empresa_id and b.id = o.bodega_id
 				where o.codigo = ?
-				""", (rs, n) -> new OrdenEncabezado(rs.getString("codigo"), rs.getString("numero"), rs.getInt("revision"),
+				""", (rs, n) -> new OrdenEncabezado(rs.getString("codigo"), rs.getString("numero"), rs.getString("tipo"), rs.getInt("revision"),
 				rs.getObject("fecha", LocalDate.class), rs.getObject("fecha_entrega", LocalDate.class),
 				rs.getString("proveedor_codigo"), rs.getString("proveedor"), rs.getString("documento"),
 				rs.getString("direccion"), rs.getString("telefono"), rs.getString("correo"), rs.getString("bodega_codigo"),
@@ -98,7 +98,7 @@ public class OrdenCompraConsultaRepository {
 			List<OrdenResumen> items = new ArrayList<>();
 			long total = 0;
 			while (rs.next()) {
-				items.add(new OrdenResumen(rs.getString("codigo"), rs.getString("numero"),
+				items.add(new OrdenResumen(rs.getString("codigo"), rs.getString("numero"), rs.getString("tipo"),
 						rs.getObject("fecha", LocalDate.class), rs.getObject("fecha_entrega", LocalDate.class),
 						rs.getString("proveedor"), rs.getString("estado"), rs.getBigDecimal("total")));
 				total = rs.getLong("filas");

@@ -35,6 +35,11 @@ public class OrdenCompraJson {
 
 	public String orden(NuevaOrden o) {
 		Map<String, Object> json = new LinkedHashMap<>();
+		String tipo = o.tipo() == null || o.tipo().isBlank() ? "COMPRA" : o.tipo();
+		if (!"COMPRA".equals(tipo) && !"REPOSICION".equals(tipo)) {
+			fallar("El tipo de orden no es válido");
+		}
+		json.put("tipo", tipo);
 		json.put("proveedor", o.proveedor() == null || o.proveedor().isBlank() ? null : codigo(o.proveedor(), "El proveedor no es válido"));
 		if (o.entrega() != null && o.entrega().isBefore(LocalDate.now())) {
 			fallar("La fecha de entrega no puede ser anterior a hoy");

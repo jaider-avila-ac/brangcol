@@ -58,8 +58,8 @@ class OrdenCompraFlujoTest extends PruebaIntegracion {
 			.andExpect(jsonPath("$.total").value(160000.0))
 			.andReturn(), "$.codigo");
 		mvc.perform(json(put("/api/v1/compras/ordenes/" + orden).cookie(admin), """
-				{"lineas":[{"item":"%s","presentacion":"RM","cantidad":10,"costo":20000}]}
-				""".formatted(papel)))
+				{"proveedor":"%s","lineas":[{"item":"%s","presentacion":"RM","cantidad":10,"costo":20000}]}
+				""".formatted(proveedor, papel)))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.revision").value(2))
 			.andExpect(jsonPath("$.lineas[0].presentacion").value("RM"));
@@ -98,6 +98,14 @@ class OrdenCompraFlujoTest extends PruebaIntegracion {
 		List<Object> existencias = JsonPath.read(mvc.perform(get("/api/v1/productos?texto=Papel").cookie(admin)).andReturn()
 			.getResponse().getContentAsString(), "$.content[?(@.codigo == '" + papel + "')].existencia");
 		assertNotNull(existencias);
+		// Orden sin proveedor y orden de reposicion
+		mvc.perform(json(post("/api/v1/compras/ordenes").cookie(admin), """
+				{"tipo":"REPOSICION","lineas":[{"item":"%s","cantidad":3}]}
+				""".formatted(papel)))
+			.andExpect(status().isCreated())
+			.andExpect(jsonPath("$.tipo").value("REPOSICION"))
+			.andExpect(jsonPath("$.proveedor").doesNotExist());
+		mvc.perform(get("/api/v1/compras/reposicion").cookie(admin)).andExpect(status().isOk());
 	}
 
 	private String leer(MvcResult resultado, String ruta) throws Exception {
