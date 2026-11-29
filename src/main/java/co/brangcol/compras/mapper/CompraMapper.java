@@ -43,7 +43,7 @@ public class CompraMapper {
 			lineas = new ArrayList<>();
 			for (LineaCompraRequest l : r.lineas()) {
 				lineas.add(new NuevaLineaCompra(l.item(), l.presentacion(), l.cantidad(), l.costo(), l.concepto(),
-						l.descripcion(), l.valor(), l.impuesto(), l.ordenLinea()));
+						l.descripcion(), l.valor(), l.impuesto(), l.ordenLinea(), l.contenido()));
 			}
 		}
 		List<PrecioVenta> precios = new ArrayList<>();
@@ -91,7 +91,7 @@ public class CompraMapper {
 		for (LineaCompra l : compra.lineas()) {
 			lineas.add(new LineaCompraResponse(l.orden(), l.item(), l.concepto(), l.descripcion(), l.cantidad(),
 					l.unidad(), l.costo(), l.impuestoPorcentaje(), l.subtotal(), l.impuesto(), l.total(), l.devuelta(),
-					l.recibida()));
+					l.recibida(), l.contenido(), l.unidadBase()));
 		}
 		List<PagoCompraResponse> pagos = new ArrayList<>();
 		for (PagoCompra p : compra.pagos()) {

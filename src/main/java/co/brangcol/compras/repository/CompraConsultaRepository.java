@@ -89,7 +89,8 @@ public class CompraConsultaRepository {
 
 	public List<LineaCompra> lineas(String codigo) {
 		return jdbc.query("""
-				select l.orden, i.codigo as item, co.codigo as concepto, l.descripcion, l.cantidad, u.nombre as unidad,
+				select l.orden, i.codigo as item, co.codigo as concepto, l.descripcion, l.cantidad, u.nombre as unidad, l.contenido,
+				       (select ub.simbolo from parametro.unidad_medida ub where ub.id = i.unidad_base_id) as unidad_base,
 				       l.precio_unitario, l.impuesto_porcentaje, l.subtotal - l.valor_descuento as subtotal,
 				       l.valor_impuesto, l.total,
 				       coalesce((select sum(d.cantidad) from compras.devolucion_linea d
@@ -106,7 +107,8 @@ public class CompraConsultaRepository {
 				rs.getString("descripcion"), rs.getBigDecimal("cantidad"), rs.getString("unidad"),
 				rs.getBigDecimal("precio_unitario"), rs.getBigDecimal("impuesto_porcentaje"),
 				rs.getBigDecimal("subtotal"), rs.getBigDecimal("valor_impuesto"), rs.getBigDecimal("total"),
-				rs.getBigDecimal("devuelta"), rs.getBigDecimal("recibida")), codigo);
+				rs.getBigDecimal("devuelta"), rs.getBigDecimal("recibida"), rs.getBigDecimal("contenido"),
+				rs.getString("unidad_base")), codigo);
 	}
 
 	public List<PagoCompra> pagos(String codigo) {

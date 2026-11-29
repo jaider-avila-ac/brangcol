@@ -106,6 +106,21 @@ class OrdenCompraFlujoTest extends PruebaIntegracion {
 			.andExpect(jsonPath("$.tipo").value("REPOSICION"))
 			.andExpect(jsonPath("$.proveedor").doesNotExist());
 		mvc.perform(get("/api/v1/compras/reposicion").cookie(admin)).andExpect(status().isOk());
+
+		// Rollo que no trae siempre lo mismo: se compra por rollo y entran los metros que trajo
+		String banner = leer(mvc.perform(json(post("/api/v1/productos").cookie(admin), """
+				{"tipo":"SIMPLE","nombre":"Banner 13 oz","unidad":"MTR","permiteFraccion":true,"precioVenta":0,
+				 "unidades":[{"unidad":"RO","factor":50,"paraCompra":true,"paraVenta":false,"contenidoVariable":true}]}
+				""")).andExpect(status().isCreated()).andExpect(jsonPath("$.unidades[0].contenidoVariable").value(true)).andReturn(), "$.codigo");
+		mvc.perform(json(post("/api/v1/compras").cookie(admin), """
+				{"proveedor":"%s","formaPago":"CREDITO","recibida":true,
+				 "lineas":[{"item":"%s","presentacion":"RO","cantidad":1,"costo":450000,"contenido":45.7}]}
+				""".formatted(proveedor, banner)))
+			.andExpect(status().isCreated())
+			.andExpect(jsonPath("$.lineas[0].contenido").value(45.7))
+			.andExpect(jsonPath("$.lineas[0].unidadBase").value("m"));
+		mvc.perform(get("/api/v1/productos?texto=Banner").cookie(admin))
+			.andExpect(jsonPath("$.content[0].existencia").value(45.7));
 	}
 
 	private String leer(MvcResult resultado, String ruta) throws Exception {

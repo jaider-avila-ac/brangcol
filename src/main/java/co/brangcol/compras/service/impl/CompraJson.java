@@ -133,6 +133,7 @@ public class CompraJson {
 				linea.put("ordenLinea", l.ordenLinea());
 				linea.put("cantidad", l.cantidad());
 				linea.put("costo", l.costo());
+				linea.put("contenido", contenido(l));
 				json.add(linea);
 				continue;
 			}
@@ -157,6 +158,7 @@ public class CompraJson {
 				}
 				linea.put("cantidad", l.cantidad());
 				linea.put("costo", l.costo());
+				linea.put("contenido", contenido(l));
 			} else {
 				linea.put("concepto", codigoObligatorio(l.concepto(), "Uno de los gastos no es válido"));
 				if (l.valor() == null || l.valor().signum() <= 0) {
@@ -226,6 +228,14 @@ public class CompraJson {
 
 	private String escribir(Object valor) {
 		return jsonMapper.writeValueAsString(valor);
+	}
+
+	// Lo que trajo cada rollo o empaque cuando su presentacion no trae siempre lo mismo
+	private BigDecimal contenido(NuevaLineaCompra l) {
+		if (l.contenido() != null && l.contenido().signum() <= 0) {
+			fallar("Lo que trae cada uno debe ser mayor que cero");
+		}
+		return l.contenido();
 	}
 
 	private void fallar(String mensaje) {

@@ -42,7 +42,8 @@ public class ItemMapper {
 		if (r.unidades() != null) {
 			for (UnidadAlternaDto u : r.unidades()) {
 				unidades.add(new UnidadAlterna(u.unidad(), null, u.factor(), u.precioVenta(),
-						!Boolean.FALSE.equals(u.paraCompra()), !Boolean.FALSE.equals(u.paraVenta())));
+						!Boolean.FALSE.equals(u.paraCompra()), !Boolean.FALSE.equals(u.paraVenta()),
+						Boolean.TRUE.equals(u.contenidoVariable())));
 			}
 		}
 		return new DatosItem(r.tipo(), Textos.vacioANulo(r.sku()), Textos.vacioANulo(r.nombre()),
@@ -56,7 +57,7 @@ public class ItemMapper {
 		List<UnidadAlternaDto> unidades = new ArrayList<>();
 		for (UnidadAlterna u : i.unidades()) {
 			unidades.add(new UnidadAlternaDto(u.unidad(), u.unidadNombre(), u.factor(), u.precioVenta(),
-					u.paraCompra(), u.paraVenta()));
+					u.paraCompra(), u.paraVenta(), u.contenidoVariable()));
 		}
 		ItemResponse.Referencia categoria = i.categoria() == null ? null
 				: new ItemResponse.Referencia(i.categoria(), i.categoriaNombre());
