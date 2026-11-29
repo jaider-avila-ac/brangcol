@@ -70,7 +70,7 @@ public class CatalogoReportes {
 						select vendedor, documentos, total, promedio, cotizaciones, cotizado
 						from reportes.ventas_por_vendedor(?, ?)
 						""", List.of(new Columna("vendedor", "Vendedor", TEXTO), new Columna("documentos", "Ventas", ENTERO),
-						new Columna("total", "Vendido", DINERO), new Columna("promedio", "Venta promedio", DINERO),
+						new Columna("total", "Vendido", DINERO), new Columna("promedio", "Venta promedio", PRECIO),
 						new Columna("cotizaciones", "Cotizaciones", ENTERO), new Columna("cotizado", "Cotizado", DINERO))));
 		reportes.add(new DefinicionReporte("productos-mas-vendidos", "Productos más vendidos",
 				"Cantidad, precio promedio, ventas sin IVA, costo, utilidad, margen y lo que queda; de mayor a menor utilidad y sin lo devuelto",
@@ -104,7 +104,7 @@ public class CatalogoReportes {
 						from reportes.v_inventario_valorizado where cantidad <> 0 order by bodega, item
 						""", List.of(new Columna("bodega", "Bodega", TEXTO), new Columna("sku", "Código", TEXTO),
 						new Columna("item", "Producto", TEXTO), new Columna("unidad", "Unidad", TEXTO),
-						new Columna("cantidad", "Cantidad", CANTIDAD), new Columna("costo_promedio", "Costo promedio", DINERO),
+						new Columna("cantidad", "Cantidad", CANTIDAD), new Columna("costo_promedio", "Costo promedio", PRECIO),
 						new Columna("valor", "Valor", DINERO))));
 		agregarDesperdicio();
 		agregarTrabajosPorFacturar();

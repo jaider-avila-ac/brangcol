@@ -75,6 +75,13 @@ class ReportesFlujoTest extends PruebaIntegracion {
 			.andExpect(jsonPath("$.filas", hasSize(1)))
 			.andExpect(jsonPath("$.totales.total").value(250000.0))
 			.andExpect(jsonPath("$.totales.numero").value("Total"));
+		// En pantalla se pide una pagina; los totales son de todas las filas
+		mvc.perform(get("/api/v1/reportes/ventas?pagina=7").cookie(admin))
+			.andExpect(jsonPath("$.filas", hasSize(1)))
+			.andExpect(jsonPath("$.totalFilas").value(1))
+			.andExpect(jsonPath("$.pagina").value(0))
+			.andExpect(jsonPath("$.totalPaginas").value(1))
+			.andExpect(jsonPath("$.totales.total").value(250000.0));
 		mvc.perform(get("/api/v1/reportes/finanzas").cookie(admin))
 			.andExpect(jsonPath("$.filas[0].valor").value(250000.0));
 		// Productos vendidos: precio promedio y margen sin sumarse en los totales

@@ -53,8 +53,9 @@ public class ReporteController {
 	@GetMapping("/{nombre}")
 	public TablaResponse generar(@PathVariable String nombre,
 			@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate desde,
-			@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta) {
-		return reporteMapper.aTabla(reporteService.generar(nombre, desde, hasta));
+			@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta,
+			@RequestParam(required = false) Integer pagina) {
+		return reporteMapper.aTabla(reporteService.generar(nombre, desde, hasta, pagina));
 	}
 
 	@GetMapping("/{nombre}/excel")

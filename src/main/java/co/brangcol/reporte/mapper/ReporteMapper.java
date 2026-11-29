@@ -41,7 +41,7 @@ public class ReporteMapper {
 			columnas.add(new ColumnaResponse(c.clave(), c.titulo(), c.tipo()));
 		}
 		return new TablaResponse(t.nombre(), t.titulo(), t.subtitulo(), t.desde(), t.hasta(), columnas, t.filas(),
-				t.totales());
+				t.totales(), t.totalFilas(), t.pagina(), t.totalPaginas());
 	}
 
 	public TableroResponse aTablero(Tablero t) {

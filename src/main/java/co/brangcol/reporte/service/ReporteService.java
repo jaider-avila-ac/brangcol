@@ -10,7 +10,8 @@ public interface ReporteService {
 
 	List<DefinicionReporte> disponibles();
 
-	Tabla generar(String nombre, LocalDate desde, LocalDate hasta);
+	// pagina null: todas las filas (impresion y Excel)
+	Tabla generar(String nombre, LocalDate desde, LocalDate hasta, Integer pagina);
 
 	byte[] excel(String nombre, LocalDate desde, LocalDate hasta);
 
