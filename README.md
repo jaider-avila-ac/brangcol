@@ -207,7 +207,7 @@ Cada linea de producto acepta tambien `ancho` y `alto` en cm (productos por medi
 
 | Metodo | Ruta | Uso |
 |---|---|---|
-| GET, PUT | `/productos/{codigo}/medida` | Como se cobra: `formaCobro` (`UNIDAD`, `AREA` por cm² o `MEDIDA_FIJA`), `anchoRollo` en cm (inventario en metros; se cobra siempre el ancho completo del rollo), `valorCm2`, `usaMultiplicadores` y `medidasFijas` (`ancho`, `alto`, `precio`). Devuelve `costoUnidad` a quien puede ver costos |
+| GET, PUT | `/productos/{codigo}/medida` | Como se cobra: `formaCobro` (`UNIDAD` o `AREA` por cm²), `anchoRollo` en cm (inventario en metros; se cobra siempre el ancho completo del rollo), `valorCm2` y `usaMultiplicadores`. Devuelve `costoUnidad` a quien puede ver costos |
 | POST | `/productos/medida/calcular` | Calculadora: `item`, `ancho`, `alto`, `acabado`, `valorCm2` → medidas cobradas, base, precios con cada multiplicador, consumo y `costo` (solo a quien puede ver costos) |
 | GET, PUT | `/productos/medida/multiplicadores` | Multiplicadores de la empresa (`{multiplicadores: [2, 3, 4]}`) |
 | GET, POST | `/productos/acabados` | Acabados con su `valorCm2` y el `material` que gastan de la misma medida |

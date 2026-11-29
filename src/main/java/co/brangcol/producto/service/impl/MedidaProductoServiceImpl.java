@@ -2,7 +2,6 @@ package co.brangcol.producto.service.impl;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -10,7 +9,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import co.brangcol.producto.model.MedidaFija;
 import co.brangcol.producto.model.MedidaProducto;
 import co.brangcol.producto.repository.MedidaProductoRepository;
 import co.brangcol.producto.service.MedidaProductoService;
@@ -19,9 +17,7 @@ import co.brangcol.shared.error.NegocioException;
 @Service
 public class MedidaProductoServiceImpl implements MedidaProductoService {
 
-	private static final Set<String> FORMAS = Set.of("UNIDAD", "AREA", "MEDIDA_FIJA");
-
-	private static final int MAXIMO_MEDIDAS = 50;
+	private static final Set<String> FORMAS = Set.of("UNIDAD", "AREA");
 
 	private static final int MAXIMO_MULTIPLICADORES = 12;
 
@@ -49,7 +45,6 @@ public class MedidaProductoServiceImpl implements MedidaProductoService {
 		if (m.formaCobro() == null || !FORMAS.contains(m.formaCobro())) {
 			fallar("Elija cómo se cobra el producto");
 		}
-		List<MedidaFija> fijas = new ArrayList<>();
 		BigDecimal ancho = null;
 		BigDecimal valor = null;
 		boolean multiplicadores = false;
@@ -69,10 +64,7 @@ public class MedidaProductoServiceImpl implements MedidaProductoService {
 			valor = m.valorCm2();
 			multiplicadores = m.usaMultiplicadores();
 		}
-		if ("MEDIDA_FIJA".equals(m.formaCobro())) {
-			fijas = validarFijas(m.medidasFijas());
-		}
-		if (medidaRepository.guardar(codigo, new MedidaProducto(m.formaCobro(), ancho, valor, multiplicadores, fijas, null)) == 0) {
+		if (medidaRepository.guardar(codigo, new MedidaProducto(m.formaCobro(), ancho, valor, multiplicadores, null)) == 0) {
 			throw new NegocioException(HttpStatus.NOT_FOUND, "Producto no encontrado");
 		}
 		return medidaRepository.obtener(codigo);
@@ -106,29 +98,6 @@ public class MedidaProductoServiceImpl implements MedidaProductoService {
 		ordenados.sort(null);
 		medidaRepository.guardarMultiplicadores(ordenados);
 		return medidaRepository.multiplicadores();
-	}
-
-	private List<MedidaFija> validarFijas(List<MedidaFija> fijas) {
-		if (fijas == null || fijas.isEmpty()) {
-			fallar("Agregue al menos un tamaño con su precio");
-		}
-		if (fijas.size() > MAXIMO_MEDIDAS) {
-			fallar("Hasta " + MAXIMO_MEDIDAS + " tamaños por producto");
-		}
-		Set<String> vistas = new HashSet<>();
-		for (MedidaFija f : fijas) {
-			if (f.ancho() == null || f.alto() == null || f.ancho().signum() <= 0 || f.alto().signum() <= 0) {
-				fallar("Cada tamaño lleva ancho y alto mayores que cero");
-			}
-			if (f.precio() == null || f.precio().signum() < 0) {
-				fallar("Cada tamaño lleva su precio");
-			}
-			String clave = f.ancho().stripTrailingZeros().toPlainString() + "x" + f.alto().stripTrailingZeros().toPlainString();
-			if (!vistas.add(clave)) {
-				fallar("El tamaño " + clave + " está repetido");
-			}
-		}
-		return fijas;
 	}
 
 	private void fallar(String mensaje) {

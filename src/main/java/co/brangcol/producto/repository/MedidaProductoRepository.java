@@ -7,7 +7,6 @@ import java.util.List;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
-import co.brangcol.producto.model.MedidaFija;
 import co.brangcol.producto.model.MedidaProducto;
 
 @Repository
@@ -20,38 +19,22 @@ public class MedidaProductoRepository {
 	}
 
 	public MedidaProducto obtener(String codigo) {
-		List<MedidaFija> fijas = jdbc.query("""
-				select f.ancho_cm, f.alto_cm, f.precio
-				from producto.medida_fija f join producto.item i on i.empresa_id = f.empresa_id and i.id = f.item_id
-				where i.codigo = ?
-				order by f.ancho_cm, f.alto_cm
-				""", (rs, n) -> new MedidaFija(rs.getBigDecimal("ancho_cm"), rs.getBigDecimal("alto_cm"),
-				rs.getBigDecimal("precio")), codigo);
 		List<MedidaProducto> medidas = jdbc.query("""
 				select forma_cobro, ancho_rollo_cm, valor_cm2, usa_multiplicadores,
 				       case when plataforma.tiene_permiso('ventas:costo:ver') or plataforma.tiene_permiso('productos:item:gestionar')
 				            then costo_promedio end as costo_promedio
 				from producto.item where codigo = ?
 				""", (rs, n) -> new MedidaProducto(rs.getString("forma_cobro"), rs.getBigDecimal("ancho_rollo_cm"),
-				rs.getBigDecimal("valor_cm2"), rs.getBoolean("usa_multiplicadores"), fijas, rs.getBigDecimal("costo_promedio")),
+				rs.getBigDecimal("valor_cm2"), rs.getBoolean("usa_multiplicadores"), rs.getBigDecimal("costo_promedio")),
 				codigo);
 		return medidas.isEmpty() ? null : medidas.get(0);
 	}
 
 	public int guardar(String codigo, MedidaProducto m) {
-		int filas = jdbc.update("""
+		return jdbc.update("""
 				update producto.item set forma_cobro = ?, ancho_rollo_cm = ?, valor_cm2 = ?, usa_multiplicadores = ?
 				where codigo = ?
 				""", m.formaCobro(), m.anchoRollo(), m.valorCm2(), m.usaMultiplicadores(), codigo);
-		jdbc.update("delete from producto.medida_fija where item_id = (select id from producto.item where codigo = ?)",
-				codigo);
-		for (MedidaFija f : m.medidasFijas()) {
-			jdbc.update("""
-					insert into producto.medida_fija (item_id, ancho_cm, alto_cm, precio)
-					values ((select id from producto.item where codigo = ?), ?, ?, ?)
-					""", codigo, f.ancho(), f.alto(), f.precio());
-		}
-		return filas;
 	}
 
 	public String unidad(String codigo) {

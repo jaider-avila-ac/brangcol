@@ -69,8 +69,8 @@ class MedidaFlujoTest extends PruebaIntegracion {
 				{"formaCobro":"AREA","anchoRollo":100,"valorCm2":1}
 				""")).andExpect(status().isBadRequest());
 		mvc.perform(json(put("/api/v1/productos/" + acrilico + "/medida").cookie(admin), """
-				{"formaCobro":"MEDIDA_FIJA","medidasFijas":[{"ancho":40,"alto":60,"precio":100000},{"ancho":10,"alto":10,"precio":15000}]}
-				""")).andExpect(status().isOk()).andExpect(jsonPath("$.medidasFijas.length()").value(2));
+				{"formaCobro":"MEDIDA_FIJA"}
+				""")).andExpect(status().isBadRequest());
 		mvc.perform(get("/api/v1/productos/" + vinilo).cookie(admin)).andExpect(jsonPath("$.formaCobro").value("AREA"));
 
 		String laminado = leer(mvc.perform(json(post("/api/v1/productos/acabados").cookie(admin), """
@@ -100,7 +100,7 @@ class MedidaFlujoTest extends PruebaIntegracion {
 				{"cliente":"%s","formaPago":"CREDITO","lineas":[
 				  {"item":"%s","ancho":115,"alto":80,"acabado":"%s","cantidad":2,"precio":96000,"descripcion":"Aviso laminado"},
 				  {"descripcion":"Diseño","cantidad":1,"precio":50000,"materiales":[{"item":"%s","cantidad":250,"en":"ML"}]},
-				  {"item":"%s","ancho":60,"alto":40,"cantidad":1}],
+				  {"item":"%s","cantidad":1,"precio":100000}],
 				 "pagos":[]}
 				""".formatted(cliente, vinilo, laminado, tinta, acrilico))).andExpect(status().isCreated()));
 		assertEquals(342000.0, ((Number) JsonPath.read(venta, "$.total")).doubleValue());
