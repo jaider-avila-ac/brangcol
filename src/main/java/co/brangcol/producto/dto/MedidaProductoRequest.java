@@ -4,5 +4,5 @@ import java.math.BigDecimal;
 import java.util.List;
 
 public record MedidaProductoRequest(String formaCobro, BigDecimal anchoRollo, BigDecimal valorCm2,
-		List<BigDecimal> multiplicadores) {
+		List<BigDecimal> factoresPrecio) {
 }

@@ -61,9 +61,9 @@ class MedidaFlujoTest extends PruebaIntegracion {
 				{"tipo":"SERVICIO","nombre":"Acrílico 3 mm","unidad":"94","precioVenta":0}
 				""")).andExpect(status().isCreated()), "$.codigo");
 
-		// Rollo de 120 cm a 2 el cm2 con multiplicadores; un rollo en litros no se permite
+		// Rollo de 120 cm a 2 el cm2 con factores de precio; un rollo en litros no se permite
 		mvc.perform(json(put("/api/v1/productos/" + vinilo + "/medida").cookie(admin), """
-				{"formaCobro":"AREA","anchoRollo":120,"valorCm2":2,"multiplicadores":[2,3,4,5,7,8]}
+				{"formaCobro":"AREA","anchoRollo":120,"valorCm2":2,"factoresPrecio":[2,3,4,5,7,8]}
 				""")).andExpect(status().isOk()).andExpect(jsonPath("$.anchoRollo").value(120));
 		mvc.perform(json(put("/api/v1/productos/" + tinta + "/medida").cookie(admin), """
 				{"formaCobro":"AREA","anchoRollo":100,"valorCm2":1}
@@ -73,7 +73,7 @@ class MedidaFlujoTest extends PruebaIntegracion {
 				""")).andExpect(status().isBadRequest());
 		mvc.perform(get("/api/v1/productos/" + vinilo).cookie(admin)).andExpect(jsonPath("$.formaCobro").value("AREA"));
 
-		// 115 x 80 se cobra 120 x 80 a 2 el cm2, con los multiplicadores del producto
+		// 115 x 80 se cobra 120 x 80 a 2 el cm2, con los factores de precio del producto
 		mvc.perform(json(post("/api/v1/productos/medida/calcular").cookie(admin), """
 				{"item":"%s","ancho":115,"alto":80}
 				""".formatted(vinilo)))
@@ -82,10 +82,10 @@ class MedidaFlujoTest extends PruebaIntegracion {
 			.andExpect(jsonPath("$.base").value(19200))
 			.andExpect(jsonPath("$.precios.length()").value(6));
 		mvc.perform(json(put("/api/v1/productos/" + transparente + "/medida").cookie(admin), """
-				{"formaCobro":"AREA","anchoRollo":120,"valorCm2":1,"multiplicadores":[5,2,3,2]}
-				""")).andExpect(jsonPath("$.multiplicadores.length()").value(3));
+				{"formaCobro":"AREA","anchoRollo":120,"valorCm2":1,"factoresPrecio":[5,2,3,2]}
+				""")).andExpect(jsonPath("$.factoresPrecio.length()").value(3));
 		mvc.perform(json(put("/api/v1/productos/" + transparente + "/medida").cookie(admin), """
-				{"formaCobro":"AREA","valorCm2":1,"multiplicadores":[0]}
+				{"formaCobro":"AREA","valorCm2":1,"factoresPrecio":[0]}
 				""")).andExpect(status().isBadRequest());
 
 		String cliente = leer(mvc.perform(json(post("/api/v1/terceros").cookie(admin), """

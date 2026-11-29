@@ -19,9 +19,9 @@ public class MedidaProductoServiceImpl implements MedidaProductoService {
 
 	private static final Set<String> FORMAS = Set.of("UNIDAD", "AREA");
 
-	private static final int MAXIMO_MULTIPLICADORES = 12;
+	private static final int MAXIMO_FACTORES = 12;
 
-	private static final BigDecimal MAXIMO_MULTIPLICADOR = new BigDecimal("100");
+	private static final BigDecimal MAXIMO_FACTOR = new BigDecimal("100");
 
 	private final MedidaProductoRepository medidaRepository;
 
@@ -47,7 +47,7 @@ public class MedidaProductoServiceImpl implements MedidaProductoService {
 		}
 		BigDecimal ancho = null;
 		BigDecimal valor = null;
-		List<BigDecimal> multiplicadores = List.of();
+		List<BigDecimal> factoresPrecio = List.of();
 		if ("AREA".equals(m.formaCobro())) {
 			if (m.valorCm2() == null || m.valorCm2().signum() < 0) {
 				fallar("Escriba el valor del centímetro cuadrado");
@@ -62,26 +62,26 @@ public class MedidaProductoServiceImpl implements MedidaProductoService {
 			}
 			ancho = m.anchoRollo();
 			valor = m.valorCm2();
-			multiplicadores = limpiar(m.multiplicadores());
+			factoresPrecio = limpiar(m.factoresPrecio());
 		}
-		if (medidaRepository.guardar(codigo, new MedidaProducto(m.formaCobro(), ancho, valor, multiplicadores, null)) == 0) {
+		if (medidaRepository.guardar(codigo, new MedidaProducto(m.formaCobro(), ancho, valor, factoresPrecio, null)) == 0) {
 			throw new NegocioException(HttpStatus.NOT_FOUND, "Producto no encontrado");
 		}
 		return medidaRepository.obtener(codigo);
 	}
 
-	// Sin repetidos y en orden; vacia si no usa multiplicadores
-	private List<BigDecimal> limpiar(List<BigDecimal> multiplicadores) {
+	// Sin repetidos y en orden; vacia si no usa factores de precio
+	private List<BigDecimal> limpiar(List<BigDecimal> factoresPrecio) {
 		List<BigDecimal> ordenados = new ArrayList<>();
-		if (multiplicadores == null) {
+		if (factoresPrecio == null) {
 			return ordenados;
 		}
-		if (multiplicadores.size() > MAXIMO_MULTIPLICADORES) {
-			fallar("Hasta " + MAXIMO_MULTIPLICADORES + " multiplicadores");
+		if (factoresPrecio.size() > MAXIMO_FACTORES) {
+			fallar("Hasta " + MAXIMO_FACTORES + " factores de precio");
 		}
-		for (BigDecimal m : multiplicadores) {
-			if (m == null || m.signum() <= 0 || m.compareTo(MAXIMO_MULTIPLICADOR) > 0) {
-				fallar("Cada multiplicador va de 0 a 100");
+		for (BigDecimal m : factoresPrecio) {
+			if (m == null || m.signum() <= 0 || m.compareTo(MAXIMO_FACTOR) > 0) {
+				fallar("Cada factor de precio va de 0 a 100");
 			}
 			BigDecimal limpio = m.stripTrailingZeros();
 			if (ordenados.stream().noneMatch(x -> x.compareTo(limpio) == 0)) {

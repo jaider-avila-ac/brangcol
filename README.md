@@ -203,12 +203,12 @@ Sin proveedor, la compra de contado queda a nombre de "Proveedores varios" (se c
 
 Cada linea de producto acepta tambien `ancho` y `alto` en cm (productos por medida) y `materiales` (`item`, `cantidad`, `en`: `CM`, `MM`, `M`, `G`, `KG`, `ML`, `L`, `CM2`, `M2`): el material usado sale del inventario al emitir, suma al costo y no sale impreso.
 
-### Productos por medida y multiplicadores
+### Productos por medida y factores de precio
 
 | Metodo | Ruta | Uso |
 |---|---|---|
-| GET, PUT | `/productos/{codigo}/medida` | Como se cobra: `formaCobro` (`UNIDAD` o `AREA` por cm²), `anchoRollo` en cm (inventario en metros; se cobra siempre el ancho completo del rollo), `valorCm2` y `multiplicadores` del producto (`[2, 3, 4]`, vacío si no usa). Devuelve `costoUnidad` a quien puede ver costos |
-| POST | `/productos/medida/calcular` | Calculadora: `item`, `ancho`, `alto`, `valorCm2` → medidas cobradas, base, precios con cada multiplicador, consumo y `costo` (solo a quien puede ver costos) |
+| GET, PUT | `/productos/{codigo}/medida` | Como se cobra: `formaCobro` (`UNIDAD` o `AREA` por cm²), `anchoRollo` en cm (inventario en metros; se cobra siempre el ancho completo del rollo), `valorCm2` y `factoresPrecio` del producto (`[2, 3, 4]`, vacío si no usa). Devuelve `costoUnidad` a quien puede ver costos |
+| POST | `/productos/medida/calcular` | Calculadora: `item`, `ancho`, `alto`, `valorCm2` → medidas cobradas, base, precios con cada factor (`factor`, `precio`), consumo y `costo` (solo a quien puede ver costos) |
 
 ### Cuentas abiertas (`/api/v1/ventas/cuentas`)
 

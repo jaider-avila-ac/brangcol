@@ -15,11 +15,11 @@ public class MedidaProductoMapper {
 
 	public MedidaProducto aMedida(MedidaProductoRequest r) {
 		return new MedidaProducto(r.formaCobro(), r.anchoRollo(), r.valorCm2(),
-				r.multiplicadores() == null ? List.of() : r.multiplicadores(), null);
+				r.factoresPrecio() == null ? List.of() : r.factoresPrecio(), null);
 	}
 
 	public MedidaProductoResponse aRespuesta(MedidaProducto m) {
-		return new MedidaProductoResponse(m.formaCobro(), m.anchoRollo(), m.valorCm2(), m.multiplicadores(),
+		return new MedidaProductoResponse(m.formaCobro(), m.anchoRollo(), m.valorCm2(), m.factoresPrecio(),
 				m.costoUnidad());
 	}
 
