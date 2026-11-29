@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.regex.Pattern;
 
 import org.springframework.http.HttpStatus;
@@ -23,6 +24,8 @@ public class DesperdicioServiceImpl implements DesperdicioService {
 	private static final Pattern CODIGO = Pattern.compile("^[A-Za-z0-9]{12,16}$");
 
 	private static final Pattern UNIDAD = Pattern.compile("^[A-Za-z0-9]{1,4}$");
+
+	private static final Set<String> CAUSAS = Set.of("MERMA", "DESPERDICIO");
 
 	private static final int MAXIMO_DIAS = 400;
 
@@ -61,12 +64,17 @@ public class DesperdicioServiceImpl implements DesperdicioService {
 		if (d.motivo() != null && d.motivo().length() > 300) {
 			fallar("El motivo admite hasta 300 caracteres");
 		}
+		String causa = d.causa() == null ? null : d.causa().toUpperCase();
+		if (causa != null && !CAUSAS.contains(causa)) {
+			fallar("El tipo de pérdida no es válido");
+		}
 		Map<String, Object> json = new LinkedHashMap<>();
 		json.put("item", d.item());
 		json.put("cantidad", d.cantidad());
 		json.put("en", d.en());
 		json.put("bodega", opcional(d.bodega(), "La bodega no es válida"));
 		json.put("motivo", d.motivo());
+		json.put("causa", causa);
 		json.put("fecha", d.fecha() == null ? null : d.fecha().toString());
 		return desperdicioRepository.obtener(desperdicioRepository.registrar(jsonMapper.writeValueAsString(json)));
 	}

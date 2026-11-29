@@ -16,7 +16,7 @@ public class DesperdicioRepository {
 	private static final String CONSULTA = """
 			select d.codigo, d.fecha, i.nombre as material, u.nombre as unidad, d.cantidad_base, d.cantidad_escrita,
 			       d.unidad_escrita, d.costo_total, d.motivo, d.estado,
-			       b.nombre as bodega
+			       b.nombre as bodega, d.causa, d.porcentaje
 			from inventario.desperdicio d
 			join producto.item i on i.empresa_id = d.empresa_id and i.id = d.item_id
 			join parametro.unidad_medida u on u.id = i.unidad_base_id
@@ -53,7 +53,8 @@ public class DesperdicioRepository {
 	private static Desperdicio leer(ResultSet rs) throws SQLException {
 		return new Desperdicio(rs.getString("codigo"), rs.getObject("fecha", LocalDate.class), rs.getString("material"),
 				rs.getString("unidad"), rs.getBigDecimal("cantidad_base"), rs.getBigDecimal("cantidad_escrita"),
-				rs.getString("unidad_escrita"), rs.getBigDecimal("costo_total"), rs.getString("motivo"), rs.getString("estado"), rs.getString("bodega"));
+				rs.getString("unidad_escrita"), rs.getBigDecimal("costo_total"), rs.getString("motivo"),
+				rs.getString("estado"), rs.getString("bodega"), rs.getString("causa"), rs.getBigDecimal("porcentaje"));
 	}
 
 }

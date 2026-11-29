@@ -115,10 +115,10 @@ public class CatalogoReportes {
 						new Columna("falta", "Falta", DINERO))));
 	}
 
-	// Desperdicio por mes y material: lo que se carga a trabajos y lo que es perdida
+	// Merma y desperdicio por mes y material, a su costo (pérdida)
 	private void agregarDesperdicio() {
-		reportes.add(new DefinicionReporte("desperdicio", "Desperdicio de material",
-				"Material desperdiciado por mes, a su costo (pérdida por desperdicio)",
+		reportes.add(new DefinicionReporte("desperdicio", "Merma y desperdicio de material",
+				"Material perdido por mes (merma normal o desperdicio por error), a su costo",
 				"Compras e inventario", true, true, """
 						select mes, material, unidad, cantidad, veces, total
 						from reportes.desperdicio_por_material(?, ?)

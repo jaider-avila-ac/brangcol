@@ -168,31 +168,6 @@ class ProductosFlujoTest extends PruebaIntegracion {
 			.andExpect(jsonPath("$.logo").isNotEmpty());
 	}
 
-	@Test
-	void mermaDelProducto() throws Exception {
-		String producto = codigo(mvc.perform(json(post("/api/v1/productos").cookie(admin), """
-				{"tipo":"SIMPLE","nombre":"Tela algodón","unidad":"MTR","permiteFraccion":true,"precioVenta":10000,
-				 "mermaPorcentaje":5}
-				"""))
-			.andExpect(status().isCreated())
-			.andExpect(jsonPath("$.mermaPorcentaje").value(5.0))
-			.andReturn());
-		mvc.perform(json(put("/api/v1/productos/" + producto).cookie(admin), """
-				{"tipo":"SIMPLE","nombre":"Tela algodón","unidad":"MTR","permiteFraccion":true,"precioVenta":10000,
-				 "mermaPorcentaje":7.5}
-				"""))
-			.andExpect(status().isOk())
-			.andExpect(jsonPath("$.mermaPorcentaje").value(7.5));
-		mvc.perform(get("/api/v1/productos/" + producto).cookie(admin))
-			.andExpect(jsonPath("$.mermaPorcentaje").value(7.5));
-		mvc.perform(json(post("/api/v1/productos").cookie(admin), """
-				{"tipo":"SIMPLE","nombre":"Otra tela","unidad":"MTR","permiteFraccion":true,"precioVenta":1000,
-				 "mermaPorcentaje":80}
-				"""))
-			.andExpect(status().isBadRequest())
-			.andExpect(jsonPath("$.message").value("La merma debe estar entre 0 y 50 %"));
-	}
-
 	private String codigo(MvcResult resultado) throws Exception {
 		return resultado.getResponse().getContentAsString().split("\"codigo\":\"")[1].substring(0, 12);
 	}

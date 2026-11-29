@@ -221,6 +221,38 @@ class InventarioFlujoTest extends PruebaIntegracion {
 			.andExpect(jsonPath("$.content[0].cantidad").value(500.0));
 	}
 
+	@Test
+	void registrarMermaEnCantidad() throws Exception {
+		String tela = producto("""
+				{"tipo":"SIMPLE","nombre":"Tela algodón","unidad":"MTR","permiteFraccion":true,"precioVenta":10000}
+				""");
+		mvc.perform(json(post("/api/v1/inventario/ajustes").cookie(admin), """
+				{"clase":"INICIAL","bodega":"%s","motivo":"Inventario inicial","lineas":[{"item":"%s","sentido":"ENTRADA","cantidad":10,"costo":4000}]}
+				""".formatted(principal, tela)))
+			.andExpect(status().isCreated());
+
+		mvc.perform(json(post("/api/v1/inventario/desperdicios").cookie(admin), """
+				{"item":"%s","cantidad":2,"en":"M","causa":"MERMA","motivo":"Sobrante al cortar"}
+				""".formatted(tela)))
+			.andExpect(status().isCreated())
+			.andExpect(jsonPath("$.causa").value("MERMA"))
+			.andExpect(jsonPath("$.cantidad").value(2.0))
+			.andExpect(jsonPath("$.costo").value(8000.0))
+			.andExpect(jsonPath("$.porcentaje").value(20.0));
+
+		mvc.perform(get("/api/v1/inventario/existencias?texto=tela").cookie(admin))
+			.andExpect(jsonPath("$.content[0].cantidad").value(8.0));
+		mvc.perform(get("/api/v1/inventario/desperdicios").cookie(admin))
+			.andExpect(jsonPath("$[0].causa").value("MERMA"))
+			.andExpect(jsonPath("$[0].porcentaje").value(20.0));
+
+		mvc.perform(json(post("/api/v1/inventario/desperdicios").cookie(admin), """
+				{"item":"%s","cantidad":1,"causa":"OTRA"}
+				""".formatted(tela)))
+			.andExpect(status().isBadRequest())
+			.andExpect(jsonPath("$.message").value("El tipo de pérdida no es válido"));
+	}
+
 	private String producto(String cuerpo) throws Exception {
 		return codigo(mvc.perform(json(post("/api/v1/productos").cookie(admin), cuerpo))
 			.andExpect(status().isCreated())
