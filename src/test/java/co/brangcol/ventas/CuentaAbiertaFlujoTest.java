@@ -55,7 +55,7 @@ class CuentaAbiertaFlujoTest extends PruebaIntegracion {
 				 "inicial":{"bodega":"%s","cantidad":30,"costo":10000}}
 				""".formatted(bodegas.get(0)))).andExpect(status().isCreated()), "$.codigo");
 		mvc.perform(json(put("/api/v1/productos/" + vinilo + "/medida").cookie(admin), """
-				{"formaCobro":"AREA","anchoRollo":120,"valorCm2":2}
+				{"formaCobro":"AREA","anchoFijo":120,"valorCm2":2}
 				""")).andExpect(status().isOk());
 
 		String cuenta = leer(mvc.perform(json(post("/api/v1/ventas/cuentas").cookie(admin), """

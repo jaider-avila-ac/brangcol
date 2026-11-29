@@ -207,7 +207,7 @@ Cada linea de producto acepta tambien `ancho` y `alto` en cm (productos por medi
 
 | Metodo | Ruta | Uso |
 |---|---|---|
-| GET, PUT | `/productos/{codigo}/medida` | Como se cobra: `formaCobro` (`UNIDAD` o `AREA` por cm²), `anchoRollo` en cm (inventario en metros; se cobra siempre el ancho completo del rollo), `valorCm2` y `factoresPrecio` del producto (`[2, 3, 4]`, vacío si no usa). Devuelve `costoUnidad` a quien puede ver costos |
+| GET, PUT | `/productos/{codigo}/medida` | Como se cobra: `formaCobro` (`UNIDAD` o `AREA` por cm²), `anchoFijo` en cm (rollo, lamina o tela; inventario en metros de largo; se cobra siempre el ancho completo), `valorCm2` y `factoresPrecio` del producto (`[2, 3, 4]`, vacío si no usa). Devuelve `costoUnidad` a quien puede ver costos |
 | POST | `/productos/medida/calcular` | Calculadora: `item`, `ancho`, `alto`, `valorCm2` → medidas cobradas, base, precios con cada factor (`factor`, `precio`), consumo y `costo` (solo a quien puede ver costos) |
 
 ### Cuentas abiertas (`/api/v1/ventas/cuentas`)

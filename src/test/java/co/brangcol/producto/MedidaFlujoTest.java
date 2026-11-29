@@ -32,7 +32,7 @@ class MedidaFlujoTest extends PruebaIntegracion {
 	private MockMvc mvc;
 
 	@Test
-	void rolloCobradoAlAnchoCompletoConLaminadoYMaterialUsado() throws Exception {
+	void anchoFijoCobradoCompletoConMaterialUsado() throws Exception {
 		String correo = "medidas@prueba.co";
 		DatosPrueba.crearEmpresa(correo);
 		MvcResult login = mvc.perform(json(post("/api/v1/auth/login"),
@@ -61,12 +61,12 @@ class MedidaFlujoTest extends PruebaIntegracion {
 				{"tipo":"SERVICIO","nombre":"Acrílico 3 mm","unidad":"94","precioVenta":0}
 				""")).andExpect(status().isCreated()), "$.codigo");
 
-		// Rollo de 120 cm a 2 el cm2 con factores de precio; un rollo en litros no se permite
+		// Ancho fijo de 120 cm a 2 el cm2 con factores de precio; en litros no se permite
 		mvc.perform(json(put("/api/v1/productos/" + vinilo + "/medida").cookie(admin), """
-				{"formaCobro":"AREA","anchoRollo":120,"valorCm2":2,"factoresPrecio":[2,3,4,5,7,8]}
-				""")).andExpect(status().isOk()).andExpect(jsonPath("$.anchoRollo").value(120));
+				{"formaCobro":"AREA","anchoFijo":120,"valorCm2":2,"factoresPrecio":[2,3,4,5,7,8]}
+				""")).andExpect(status().isOk()).andExpect(jsonPath("$.anchoFijo").value(120));
 		mvc.perform(json(put("/api/v1/productos/" + tinta + "/medida").cookie(admin), """
-				{"formaCobro":"AREA","anchoRollo":100,"valorCm2":1}
+				{"formaCobro":"AREA","anchoFijo":100,"valorCm2":1}
 				""")).andExpect(status().isBadRequest());
 		mvc.perform(json(put("/api/v1/productos/" + acrilico + "/medida").cookie(admin), """
 				{"formaCobro":"MEDIDA_FIJA"}
@@ -82,7 +82,7 @@ class MedidaFlujoTest extends PruebaIntegracion {
 			.andExpect(jsonPath("$.base").value(19200))
 			.andExpect(jsonPath("$.precios.length()").value(6));
 		mvc.perform(json(put("/api/v1/productos/" + transparente + "/medida").cookie(admin), """
-				{"formaCobro":"AREA","anchoRollo":120,"valorCm2":1,"factoresPrecio":[5,2,3,2]}
+				{"formaCobro":"AREA","anchoFijo":120,"valorCm2":1,"factoresPrecio":[5,2,3,2]}
 				""")).andExpect(jsonPath("$.factoresPrecio.length()").value(3));
 		mvc.perform(json(put("/api/v1/productos/" + transparente + "/medida").cookie(admin), """
 				{"formaCobro":"AREA","valorCm2":1,"factoresPrecio":[0]}

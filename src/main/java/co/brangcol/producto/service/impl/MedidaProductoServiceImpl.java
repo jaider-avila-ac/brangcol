@@ -52,15 +52,15 @@ public class MedidaProductoServiceImpl implements MedidaProductoService {
 			if (m.valorCm2() == null || m.valorCm2().signum() < 0) {
 				fallar("Escriba el valor del centímetro cuadrado");
 			}
-			if (m.anchoRollo() != null) {
-				if (m.anchoRollo().signum() <= 0) {
-					fallar("El ancho del rollo debe ser mayor que cero");
+			if (m.anchoFijo() != null) {
+				if (m.anchoFijo().signum() <= 0) {
+					fallar("El ancho fijo debe ser mayor que cero");
 				}
 				if (!"MTR".equals(medidaRepository.unidad(codigo))) {
-					fallar("Un material en rollo maneja su inventario en metros: cambie su unidad a metro");
+					fallar("Un material de ancho fijo se mide en metros de largo: cambie su unidad a metro");
 				}
 			}
-			ancho = m.anchoRollo();
+			ancho = m.anchoFijo();
 			valor = m.valorCm2();
 			factoresPrecio = limpiar(m.factoresPrecio());
 		}
