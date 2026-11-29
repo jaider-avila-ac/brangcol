@@ -76,6 +76,11 @@ public class VentaJson {
 		return escribir(json);
 	}
 
+	// Solo las lineas: los trabajos que se agregan a una cuenta abierta
+	public String lineasJson(List<NuevaLinea> lineas) {
+		return escribir(lineas(lineas));
+	}
+
 	private List<Map<String, Object>> lineas(List<NuevaLinea> lineas) {
 		if (lineas == null || lineas.isEmpty()) {
 			fallar("Agregue al menos un producto o servicio");
