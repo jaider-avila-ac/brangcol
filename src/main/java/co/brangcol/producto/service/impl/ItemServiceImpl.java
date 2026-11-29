@@ -74,6 +74,12 @@ public class ItemServiceImpl implements ItemService {
 		return detalle(codigo);
 	}
 
+	@Override
+	@Transactional
+	public void eliminar(String codigo) {
+		itemRepository.eliminar(codigo);
+	}
+
 	private Item detalle(String codigo) {
 		Item item = itemRepository.obtener(codigo);
 		if (item == null) {

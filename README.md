@@ -105,7 +105,8 @@ Las invitaciones se envian por correo con Resend si `RESEND_API_KEY` esta config
 | GET | `/productos?texto=&tipo=&categoria=&soloComponentes=&soloBajoMinimo=&incluirInactivos=&pagina=&tamano=` | Lista unica de productos: precio con impuesto, lo que lleva o gasta (`componentes`) y cuanto hay (`existencia`, `minimo`) |
 | GET, POST, PUT | `/productos`, `/productos/{codigo}` | Ver, crear y editar (SKU automatico P00001 si se deja vacio, codigos de barras, presentaciones, `manejaInventario`). Al crear, `inicial` {bodega, cantidad, presentacion, costo} registra el inventario inicial en la misma operacion |
 | GET, PUT, DELETE | `/productos/{codigo}/proveedores`, `/productos/{codigo}/proveedores/{tercero}` | Proveedores del producto con su codigo y ultimo costo (el mas barato primero) |
-| PUT | `/productos/{codigo}/estado` | Activar o desactivar (no se borran) |
+| PUT | `/productos/{codigo}/estado` | Activar o desactivar |
+| DELETE | `/productos/{codigo}` | Elimina solo si nunca se usó (ventas, compras, inventario o lo que lleva otro producto); si ya se usó responde 409 y se desactiva en su lugar |
 | GET, PUT | `/productos/{codigo}/receta` | Lo que gasta un servicio, combo o fabricado; cada componente puede ir en una presentacion del insumo (`presentacion`: "RM" = resma). Si la version ya se uso se crea una nueva |
 | GET, POST, PUT | `/productos/categorias`, `/productos/marcas` | Catalogos de la empresa |
 | GET | `/parametros/unidades`, `/impuestos` | Unidades de medida e impuestos |

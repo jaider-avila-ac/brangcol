@@ -1,6 +1,7 @@
 package co.brangcol.producto.controller;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -82,6 +83,13 @@ public class ItemController {
 	@PutMapping("/{codigo}/estado")
 	public ItemResponse cambiarEstado(@PathVariable String codigo, @RequestBody CambiarEstadoItemRequest request) {
 		return itemMapper.aRespuesta(itemService.cambiarEstado(codigo, request.activo()));
+	}
+
+	// Solo si nunca se uso; si ya se uso responde 409 y se desactiva en su lugar
+	@DeleteMapping("/{codigo}")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	public void eliminar(@PathVariable String codigo) {
+		itemService.eliminar(codigo);
 	}
 
 }

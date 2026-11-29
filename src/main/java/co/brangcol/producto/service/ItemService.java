@@ -13,4 +13,6 @@ public interface ItemService {
 
 	Item cambiarEstado(String codigo, boolean activo);
 
+	void eliminar(String codigo);
+
 }

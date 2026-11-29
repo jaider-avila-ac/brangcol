@@ -52,6 +52,11 @@ public class ItemRepository {
 		return jdbc.update("update producto.item set activo = ? where codigo = ?", activo, codigo);
 	}
 
+	// La base revisa el permiso y que no se haya usado en ventas, compras ni inventario
+	public void eliminar(String codigo) {
+		jdbc.queryForObject("select producto.eliminar_item(?)::text", String.class, codigo);
+	}
+
 	public Item obtener(String codigo) {
 		List<Item> items = jdbc.query("""
 				select i.codigo, i.sku, i.nombre, i.descripcion, i.tipo, i.se_vende, i.se_compra, i.maneja_inventario,
