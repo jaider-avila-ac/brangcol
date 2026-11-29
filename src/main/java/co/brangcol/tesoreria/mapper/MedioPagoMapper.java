@@ -15,7 +15,7 @@ import co.brangcol.tesoreria.model.MedioPago;
 public class MedioPagoMapper {
 
 	public DatosMedioPago aDatos(MedioPagoRequest r) {
-		return new DatosMedioPago(r.nombre() == null ? null : r.nombre().trim(), Textos.vacioANulo(r.medioDian()),
+		return new DatosMedioPago(Textos.nombreCatalogo(r.nombre()), Textos.vacioANulo(r.medioDian()),
 				Textos.vacioANulo(r.cuenta()), Boolean.TRUE.equals(r.requiereReferencia()), r.activo());
 	}
 

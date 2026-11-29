@@ -25,20 +25,25 @@ public class TerceroServiceImpl implements TerceroService {
 
 	private final ValidadorTercero validador;
 
+	private final NormalizadorTercero normalizador;
+
 	private final VerificadorPermisos permisos;
 
 	public TerceroServiceImpl(TerceroRepository terceroRepository, ClienteRepository clienteRepository,
-			ProveedorRepository proveedorRepository, ValidadorTercero validador, VerificadorPermisos permisos) {
+			ProveedorRepository proveedorRepository, ValidadorTercero validador, NormalizadorTercero normalizador,
+			VerificadorPermisos permisos) {
 		this.terceroRepository = terceroRepository;
 		this.clienteRepository = clienteRepository;
 		this.proveedorRepository = proveedorRepository;
 		this.validador = validador;
+		this.normalizador = normalizador;
 		this.permisos = permisos;
 	}
 
 	@Override
 	@Transactional
-	public Tercero crear(DatosTercero datos) {
+	public Tercero crear(DatosTercero recibidos) {
+		DatosTercero datos = normalizador.normalizar(recibidos);
 		validador.validar(datos);
 		Coincidencia existente = buscarPorDocumento(datos.tipoDocumento(), datos.numeroDocumento());
 		if (existente != null) {
@@ -52,7 +57,8 @@ public class TerceroServiceImpl implements TerceroService {
 
 	@Override
 	@Transactional
-	public Tercero actualizar(String codigo, DatosTercero datos) {
+	public Tercero actualizar(String codigo, DatosTercero recibidos) {
+		DatosTercero datos = normalizador.normalizar(recibidos);
 		validador.validar(datos);
 		Coincidencia existente = buscarPorDocumento(datos.tipoDocumento(), datos.numeroDocumento());
 		if (existente != null && !existente.codigo().equals(codigo)) {

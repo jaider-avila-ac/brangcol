@@ -15,7 +15,7 @@ import co.brangcol.tesoreria.model.DatosCaja;
 public class CajaMapper {
 
 	public DatosCaja aDatos(CajaRequest r) {
-		return new DatosCaja(Textos.vacioANulo(r.tipo()), r.nombre() == null ? null : r.nombre().trim(), r.activa(),
+		return new DatosCaja(Textos.vacioANulo(r.tipo()), Textos.nombreCatalogo(r.nombre()), r.activa(),
 				Textos.vacioANulo(r.banco()), Textos.vacioANulo(r.numeroCuenta()), Textos.vacioANulo(r.tipoCuenta()),
 				r.montoFondo());
 	}

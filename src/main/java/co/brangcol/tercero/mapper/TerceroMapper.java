@@ -18,10 +18,10 @@ public class TerceroMapper {
 	public DatosTercero aDatos(TerceroRequest r) {
 		boolean juridica = "JURIDICA".equals(r.tipoPersona());
 		return new DatosTercero(r.tipoPersona(), Textos.vacioANulo(r.tipoDocumento()),
-				Textos.documento(r.numeroDocumento()), juridica ? Textos.vacioANulo(r.razonSocial()) : null,
+				Textos.vacioANulo(r.numeroDocumento()), juridica ? Textos.vacioANulo(r.razonSocial()) : null,
 				juridica ? null : Textos.vacioANulo(r.nombres()), juridica ? null : Textos.vacioANulo(r.apellidos()),
 				Textos.vacioANulo(r.nombreComercial()), Boolean.TRUE.equals(r.responsableIva()), Textos.vacioANulo(r.direccion()),
-				Textos.vacioANulo(r.municipio()), Textos.minusculas(r.correo()), Textos.vacioANulo(r.telefono()),
+				Textos.vacioANulo(r.municipio()), Textos.vacioANulo(r.correo()), Textos.vacioANulo(r.telefono()),
 				Textos.vacioANulo(r.notas()), aCliente(r.cliente()), aProveedor(r.proveedor()));
 	}
 

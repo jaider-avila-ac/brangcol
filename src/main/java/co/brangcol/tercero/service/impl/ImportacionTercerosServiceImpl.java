@@ -28,14 +28,17 @@ public class ImportacionTercerosServiceImpl implements ImportacionTercerosServic
 
 	private final ValidadorTercero validador;
 
+	private final NormalizadorTercero normalizador;
+
 	private final TerceroService terceroService;
 
 	private final VerificadorPermisos permisos;
 
-	public ImportacionTercerosServiceImpl(LectorExcelTerceros lector, ValidadorTercero validador,
+	public ImportacionTercerosServiceImpl(LectorExcelTerceros lector, ValidadorTercero validador, NormalizadorTercero normalizador,
 			TerceroService terceroService, VerificadorPermisos permisos) {
 		this.lector = lector;
 		this.validador = validador;
+		this.normalizador = normalizador;
 		this.terceroService = terceroService;
 		this.permisos = permisos;
 	}
@@ -54,7 +57,7 @@ public class ImportacionTercerosServiceImpl implements ImportacionTercerosServic
 				errores.add(new ErrorFila(fila.fila(), fila.error()));
 				continue;
 			}
-			DatosTercero datos = fila.datos();
+			DatosTercero datos = normalizador.normalizar(fila.datos());
 			String error = validar(datos, documentos);
 			if (error != null) {
 				errores.add(new ErrorFila(fila.fila(), error));

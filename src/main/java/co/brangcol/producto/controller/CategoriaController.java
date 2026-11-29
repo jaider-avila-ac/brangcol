@@ -37,12 +37,12 @@ public class CategoriaController {
 	@PostMapping
 	public List<CategoriaResponse> crear(@RequestBody CategoriaRequest request) {
 		return categoriaMapper.aRespuestas(
-				categoriaService.crear(Textos.vacioANulo(request.nombre()), Textos.vacioANulo(request.padre())));
+				categoriaService.crear(Textos.nombreCatalogo(request.nombre()), Textos.vacioANulo(request.padre())));
 	}
 
 	@PutMapping("/{codigo}")
 	public List<CategoriaResponse> actualizar(@PathVariable String codigo, @RequestBody CategoriaRequest request) {
-		return categoriaMapper.aRespuestas(categoriaService.actualizar(codigo, Textos.vacioANulo(request.nombre()),
+		return categoriaMapper.aRespuestas(categoriaService.actualizar(codigo, Textos.nombreCatalogo(request.nombre()),
 				Textos.vacioANulo(request.padre()), !Boolean.FALSE.equals(request.activa())));
 	}
 

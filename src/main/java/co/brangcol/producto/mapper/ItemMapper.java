@@ -32,7 +32,7 @@ public class ItemMapper {
 		List<String> codigos = new ArrayList<>();
 		if (r.codigosBarras() != null) {
 			for (String codigo : r.codigosBarras()) {
-				String limpio = Textos.vacioANulo(codigo);
+				String limpio = Textos.codigo(codigo);
 				if (limpio != null) {
 					codigos.add(limpio);
 				}
@@ -46,7 +46,7 @@ public class ItemMapper {
 						Boolean.TRUE.equals(u.contenidoVariable())));
 			}
 		}
-		return new DatosItem(r.tipo(), Textos.vacioANulo(r.sku()), Textos.vacioANulo(r.nombre()),
+		return new DatosItem(r.tipo(), Textos.codigo(r.sku()), Textos.nombreCatalogo(r.nombre()),
 				Textos.vacioANulo(r.descripcion()), Textos.vacioANulo(r.categoria()), Textos.vacioANulo(r.marca()),
 				r.unidad(), Boolean.TRUE.equals(r.permiteFraccion()), Textos.vacioANulo(r.impuesto()),
 				r.precioVenta() == null ? BigDecimal.ZERO : r.precioVenta(), !Boolean.FALSE.equals(r.seVende()),

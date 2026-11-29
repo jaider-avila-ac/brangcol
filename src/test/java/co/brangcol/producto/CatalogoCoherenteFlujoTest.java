@@ -115,7 +115,7 @@ class CatalogoCoherenteFlujoTest extends PruebaIntegracion {
 				{"ultimoCosto":39}
 				"""))
 			.andExpect(jsonPath("$", hasSize(2)))
-			.andExpect(jsonPath("$[0].nombre").value("Distribuidora Caribe SAS"))
+			.andExpect(jsonPath("$[0].nombre").value("DISTRIBUIDORA CARIBE SAS"))
 			.andExpect(jsonPath("$[1].codigoProveedor").value("PB-500"));
 		mvc.perform(delete("/api/v1/productos/" + papel + "/proveedores/" + norte).cookie(admin))
 			.andExpect(jsonPath("$", hasSize(1)));

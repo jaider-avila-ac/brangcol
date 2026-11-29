@@ -15,7 +15,7 @@ import co.brangcol.tesoreria.model.DatosConcepto;
 public class ConceptoMapper {
 
 	public DatosConcepto aDatos(ConceptoRequest r) {
-		return new DatosConcepto(r.nombre() == null ? null : r.nombre().trim(), Textos.vacioANulo(r.tipo()),
+		return new DatosConcepto(Textos.nombreCatalogo(r.nombre()), Textos.vacioANulo(r.tipo()),
 				Textos.vacioANulo(r.padre()), Boolean.TRUE.equals(r.esAgrupador()), Textos.vacioANulo(r.cuentaContable()),
 				r.activo());
 	}

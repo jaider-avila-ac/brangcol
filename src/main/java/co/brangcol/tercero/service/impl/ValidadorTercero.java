@@ -15,16 +15,15 @@ import co.brangcol.tercero.model.CondicionesCliente;
 import co.brangcol.tercero.model.CondicionesProveedor;
 import co.brangcol.tercero.model.DatosTercero;
 import co.brangcol.shared.numero.Numeros;
+import co.brangcol.shared.texto.Correos;
+import co.brangcol.shared.texto.Nombres;
+import co.brangcol.shared.texto.Telefonos;
 
 // Mismas reglas que la base de datos, para responder con un mensaje claro antes de intentar guardar
 @Component
 public class ValidadorTercero {
 
 	private static final Pattern DOCUMENTO = Pattern.compile("^[A-Za-z0-9-]{3,20}$");
-
-	private static final Pattern CORREO = Pattern.compile("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
-
-	private static final Pattern TELEFONO = Pattern.compile("^\\+?[0-9 ()-]{7,20}$");
 
 	private static final Pattern CUENTA = Pattern.compile("^[0-9-]{4,30}$");
 
@@ -67,6 +66,8 @@ public class ValidadorTercero {
 		}
 		else if ("NATURAL".equals(d.tipoPersona())) {
 			exigir(d.nombres(), "Escriba el nombre");
+			Nombres.validarPersonaOpcional(d.nombres(), "El nombre solo lleva letras");
+			Nombres.validarPersonaOpcional(d.apellidos(), "Los apellidos solo llevan letras");
 		}
 		else {
 			fallar("Indique si es persona natural o empresa");
@@ -96,12 +97,8 @@ public class ValidadorTercero {
 	}
 
 	private void validarContacto(DatosTercero d) {
-		if (d.correo() != null && (d.correo().length() > 254 || !CORREO.matcher(d.correo()).matches())) {
-			fallar("El correo no es válido");
-		}
-		if (d.telefono() != null && !TELEFONO.matcher(d.telefono()).matches()) {
-			fallar("El teléfono no es válido");
-		}
+		Correos.validarOpcional(d.correo());
+		Telefonos.validarOpcional(d.telefono());
 		maximo(d.direccion(), 200, "La dirección es demasiado larga");
 		maximo(d.notas(), 1000, "Las notas son demasiado largas");
 		if (d.municipio() != null) {

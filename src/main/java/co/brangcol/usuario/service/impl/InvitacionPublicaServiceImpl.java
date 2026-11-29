@@ -7,6 +7,7 @@ import co.brangcol.usuario.model.Aceptacion;
 import co.brangcol.usuario.model.InvitacionPublica;
 import co.brangcol.usuario.repository.InvitacionPublicaRepository;
 import co.brangcol.usuario.service.InvitacionPublicaService;
+import co.brangcol.shared.texto.Nombres;
 
 @Service
 public class InvitacionPublicaServiceImpl implements InvitacionPublicaService {
@@ -26,6 +27,8 @@ public class InvitacionPublicaServiceImpl implements InvitacionPublicaService {
 	@Override
 	@Transactional
 	public void aceptar(Aceptacion aceptacion) {
+		Nombres.validarPersonaOpcional(aceptacion.nombres(), "El nombre solo lleva letras");
+		Nombres.validarPersonaOpcional(aceptacion.apellidos(), "Los apellidos solo llevan letras");
 		invitacionPublicaRepository.aceptar(aceptacion);
 	}
 

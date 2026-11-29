@@ -18,7 +18,7 @@ public class ProveedorProductoMapper {
 		if (request == null) {
 			return new DatosProveedorProducto(null, null);
 		}
-		return new DatosProveedorProducto(Textos.vacioANulo(request.codigoProveedor()), request.ultimoCosto());
+		return new DatosProveedorProducto(Textos.codigo(request.codigoProveedor()), request.ultimoCosto());
 	}
 
 	public List<ProveedorProductoResponse> aRespuestas(List<ProveedorProducto> proveedores) {

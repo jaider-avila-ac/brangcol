@@ -22,6 +22,7 @@ import co.brangcol.usuario.model.InvitacionCreada;
 import co.brangcol.usuario.service.CorreoInvitacionService;
 import co.brangcol.usuario.service.InvitacionService;
 import jakarta.validation.Valid;
+import co.brangcol.shared.texto.Correos;
 
 @RestController
 @RequestMapping("/api/v1/usuarios/invitaciones")
@@ -52,7 +53,7 @@ public class InvitacionController {
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
 	public InvitacionCreadaResponse crear(@Valid @RequestBody CrearInvitacionRequest request) {
-		InvitacionCreada invitacion = invitacionService.crear(request.correo(), request.rol());
+		InvitacionCreada invitacion = invitacionService.crear(Correos.validar(Correos.normalizar(request.correo())), request.rol());
 		String enlace = enlaces.invitacion(invitacion.token());
 		boolean enviado = correoInvitacionService.enviar(invitacion, enlace);
 		return invitacionMapper.aCreada(invitacion, enlace, enviado);

@@ -76,7 +76,7 @@ class TercerosFlujoTest extends PruebaIntegracion {
 				{"tipoPersona":"JURIDICA","tipoDocumento":"31","numeroDocumento":"900123456","razonSocial":"Copia","cliente":{"plazoDias":0}}
 				"""))
 			.andExpect(status().isConflict())
-			.andExpect(jsonPath("$.message").value("Ya está registrado Ferretería El Tornillo SAS con ese documento"));
+			.andExpect(jsonPath("$.message").value("Ya está registrado FERRETERÍA EL TORNILLO SAS con ese documento"));
 
 		mvc.perform(json(put("/api/v1/terceros/" + codigo).cookie(admin), """
 				{"tipoPersona":"JURIDICA","tipoDocumento":"31","numeroDocumento":"900123456","razonSocial":"Ferretería El Tornillo SAS",
@@ -96,10 +96,10 @@ class TercerosFlujoTest extends PruebaIntegracion {
 		crearCliente("María", "López", "22334455");
 
 		mvc.perform(get("/api/v1/terceros?texto=jaun perz").cookie(admin))
-			.andExpect(jsonPath("$.content[0].nombre").value("Juan Pérez Gómez"));
+			.andExpect(jsonPath("$.content[0].nombre").value("JUAN PÉREZ GÓMEZ"));
 		mvc.perform(get("/api/v1/terceros?texto=maria").cookie(admin))
 			.andExpect(jsonPath("$.content", hasSize(1)))
-			.andExpect(jsonPath("$.content[0].nombre").value("María López"));
+			.andExpect(jsonPath("$.content[0].nombre").value("MARÍA LÓPEZ"));
 		mvc.perform(get("/api/v1/terceros?texto=104567").cookie(admin))
 			.andExpect(jsonPath("$.content", hasSize(1)))
 			.andExpect(jsonPath("$.content[0].documento").value("CC 1045678901"));
@@ -127,7 +127,7 @@ class TercerosFlujoTest extends PruebaIntegracion {
 				{"tipoPersona":"NATURAL","nombres":"Correo Malo","correo":"no-es-correo","cliente":{"plazoDias":0}}
 				"""))
 			.andExpect(status().isBadRequest())
-			.andExpect(jsonPath("$.message").value("El correo no es válido"));
+			.andExpect(jsonPath("$.message").value("El correo no es válido. Ej. nombre@empresa.com"));
 	}
 
 	@Test

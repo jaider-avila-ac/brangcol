@@ -36,12 +36,12 @@ public class MarcaController {
 
 	@PostMapping
 	public List<MarcaResponse> crear(@RequestBody MarcaRequest request) {
-		return marcaMapper.aRespuestas(marcaService.crear(Textos.vacioANulo(request.nombre())));
+		return marcaMapper.aRespuestas(marcaService.crear(Textos.nombreCatalogo(request.nombre())));
 	}
 
 	@PutMapping("/{codigo}")
 	public List<MarcaResponse> actualizar(@PathVariable String codigo, @RequestBody MarcaRequest request) {
-		return marcaMapper.aRespuestas(marcaService.actualizar(codigo, Textos.vacioANulo(request.nombre()),
+		return marcaMapper.aRespuestas(marcaService.actualizar(codigo, Textos.nombreCatalogo(request.nombre()),
 				!Boolean.FALSE.equals(request.activa())));
 	}
 

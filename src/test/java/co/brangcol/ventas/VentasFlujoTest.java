@@ -137,7 +137,7 @@ class VentasFlujoTest extends PruebaIntegracion {
 				""".formatted(cotizacion, efectivo, cajaGeneral)))
 			.andExpect(status().isCreated())
 			.andExpect(jsonPath("$.numero").value("FV0001"))
-			.andExpect(jsonPath("$.cliente").value("Colegio San José"))
+			.andExpect(jsonPath("$.cliente").value("COLEGIO SAN JOSÉ"))
 			.andExpect(jsonPath("$.total").value(190400.0))
 			.andExpect(jsonPath("$.saldo").value(150400.0))
 			.andExpect(jsonPath("$.cotizacionNumero").value("COT0001"));

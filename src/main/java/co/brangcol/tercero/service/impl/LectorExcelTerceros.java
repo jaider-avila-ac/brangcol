@@ -94,10 +94,10 @@ public class LectorExcelTerceros {
 		}
 		String razonSocial = texto(fila, ColumnasPlantilla.RAZON_SOCIAL);
 		DatosTercero datos = new DatosTercero(razonSocial == null ? "NATURAL" : "JURIDICA",
-				tipo == null ? null : tipo.codigo(), Textos.documento(texto(fila, ColumnasPlantilla.NUMERO_DOCUMENTO)),
+				tipo == null ? null : tipo.codigo(), texto(fila, ColumnasPlantilla.NUMERO_DOCUMENTO),
 				razonSocial, texto(fila, ColumnasPlantilla.NOMBRES), texto(fila, ColumnasPlantilla.APELLIDOS),
 				texto(fila, ColumnasPlantilla.NOMBRE_COMERCIAL), false, texto(fila, ColumnasPlantilla.DIRECCION),
-				municipio, Textos.minusculas(texto(fila, ColumnasPlantilla.CORREO)),
+				municipio, texto(fila, ColumnasPlantilla.CORREO),
 				texto(fila, ColumnasPlantilla.TELEFONO), null,
 				esCliente ? new CondicionesCliente(plazo, null, "NINGUNO") : null,
 				esProveedor ? new CondicionesProveedor(plazo, null, null, null) : null);

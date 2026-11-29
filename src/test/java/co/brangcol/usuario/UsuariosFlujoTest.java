@@ -107,7 +107,7 @@ class UsuariosFlujoTest extends PruebaIntegracion {
 				 "direccion":"Calle 50 # 10-20","municipio":"08001","telefono":"3001112233","correo":"Contacto@Editada.co"}
 				"""))
 			.andExpect(status().isOk())
-			.andExpect(jsonPath("$.razonSocial").value("Empresa Editada SAS"))
+			.andExpect(jsonPath("$.razonSocial").value("EMPRESA EDITADA SAS"))
 			.andExpect(jsonPath("$.correo").value("contacto@editada.co"))
 			.andExpect(jsonPath("$.municipio.nombre").value("Barranquilla"));
 

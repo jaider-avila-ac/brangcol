@@ -11,6 +11,7 @@ import co.brangcol.empresa.dto.SedeResponse;
 import co.brangcol.empresa.model.DatosSede;
 import co.brangcol.empresa.model.Sede;
 import co.brangcol.shared.texto.Textos;
+import co.brangcol.shared.texto.Telefonos;
 
 @Component
 public class SedeMapper {
@@ -30,8 +31,8 @@ public class SedeMapper {
 	}
 
 	public DatosSede aDatos(SedeRequest request) {
-		return new DatosSede(request.nombre().trim(), request.direccion().trim(), request.municipio(),
-				Textos.vacioANulo(request.telefono()), request.activa());
+		return new DatosSede(Textos.nombreCatalogo(request.nombre()), Textos.mayusculas(request.direccion()), request.municipio(),
+				Telefonos.validarOpcional(Telefonos.normalizar(request.telefono())), request.activa());
 	}
 
 }

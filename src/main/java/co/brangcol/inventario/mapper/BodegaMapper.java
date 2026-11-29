@@ -15,8 +15,7 @@ import co.brangcol.shared.texto.Textos;
 public class BodegaMapper {
 
 	public DatosBodega aDatos(BodegaRequest request) {
-		String nombre = request.nombre() == null ? null : request.nombre().trim();
-		return new DatosBodega(nombre, Textos.vacioANulo(request.sede()), request.activa());
+		return new DatosBodega(Textos.nombreCatalogo(request.nombre()), Textos.vacioANulo(request.sede()), request.activa());
 	}
 
 	public List<BodegaResponse> aRespuestas(List<Bodega> bodegas) {

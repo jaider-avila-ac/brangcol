@@ -7,6 +7,8 @@ import co.brangcol.empresa.dto.EmpresaResponse;
 import co.brangcol.empresa.model.DatosEmpresa;
 import co.brangcol.empresa.model.Empresa;
 import co.brangcol.shared.texto.Textos;
+import co.brangcol.shared.texto.Correos;
+import co.brangcol.shared.texto.Telefonos;
 
 @Component
 public class EmpresaMapper {
@@ -20,9 +22,10 @@ public class EmpresaMapper {
 	}
 
 	public DatosEmpresa aDatos(EmpresaRequest request) {
-		return new DatosEmpresa(request.razonSocial().trim(), Textos.vacioANulo(request.nombreComercial()),
-				request.responsableIva(), request.direccion().trim(), request.municipio(),
-				Textos.vacioANulo(request.telefono()), request.correo().trim().toLowerCase());
+		return new DatosEmpresa(Textos.mayusculas(request.razonSocial()), Textos.espacios(request.nombreComercial()),
+				request.responsableIva(), Textos.mayusculas(request.direccion()), request.municipio(),
+				Telefonos.validarOpcional(Telefonos.normalizar(request.telefono())),
+				Correos.validar(Correos.normalizar(request.correo())));
 	}
 
 }
