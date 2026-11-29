@@ -28,14 +28,16 @@ public class CatalogoReportes {
 		reportes.add(new DefinicionReporte("finanzas", "Resumen financiero",
 				"Lo facturado, cobrado, comprado y pagado en el periodo, y lo que hay, se debe y nos deben hoy", "Finanzas", true,
 				false, """
+						with p as (select cast(? as date) as desde, cast(? as date) as hasta)
 						select x.concepto, x.valor
-						from reportes.resumen_periodo(?, ?) r, reportes.estado_financiero() e,
+						from p, reportes.resumen_periodo(p.desde, p.hasta) r, reportes.estado_financiero() e,
 						lateral (values (1, 'Facturado en el periodo', r.facturado), (2, 'Cobrado en el periodo', r.cobrado),
 						                (3, 'Comprado en el periodo', r.comprado), (4, 'Pagado en el periodo', r.pagado),
 						                (5, 'Dinero hoy en cajas y bancos', e.dinero), (6, 'Nos deben hoy', e.nos_deben),
 						                (7, 'De eso, vencido', e.vencido), (8, 'Debemos hoy a proveedores', e.debemos),
 						                (9, 'Inventario valorizado', e.inventario),
-						                (10, 'Anticipos y saldos a favor de clientes', e.anticipos_clientes)) x(orden, concepto, valor)
+						                (10, 'Anticipos y saldos a favor de clientes', e.anticipos_clientes),
+						                (11, 'Pérdida por desperdicio en el periodo', reportes.perdida_desperdicio(p.desde, p.hasta))) x(orden, concepto, valor)
 						order by x.orden
 						""", List.of(new Columna("concepto", "Concepto", TEXTO), new Columna("valor", "Valor", DINERO))));
 		reportes.add(new DefinicionReporte("flujo-caja", "Flujo de caja", "Lo que entró y salió por concepto, sin traslados",
@@ -67,10 +69,12 @@ public class CatalogoReportes {
 						new Columna("cotizaciones", "Cotizaciones", ENTERO), new Columna("cotizado", "Cotizado", DINERO))));
 		reportes.add(new DefinicionReporte("productos-mas-vendidos", "Productos más vendidos",
 				"Cantidad, ventas sin IVA, costo y utilidad de cada producto", "Ventas", true, true, """
-						select producto, unidad, cantidad, ventas, costo, utilidad
+						select producto, unidad, cantidad, case when gastado is null then '' else trim_scale(round(gastado, 2)) || ' ' || unidad_gastado end as gastado,
+						       ventas, costo, utilidad
 						from reportes.productos_mas_vendidos(?, ?)
-						""", List.of(new Columna("producto", "Producto", TEXTO), new Columna("unidad", "Unidad", TEXTO),
-						new Columna("cantidad", "Cantidad", CANTIDAD), new Columna("ventas", "Ventas sin IVA", DINERO),
+						""", List.of(new Columna("producto", "Producto o servicio", TEXTO), new Columna("unidad", "Unidad", TEXTO),
+						new Columna("cantidad", "Cantidad", CANTIDAD), new Columna("gastado", "Material gastado", TEXTO),
+						new Columna("ventas", "Ventas sin IVA", DINERO),
 						new Columna("costo", "Costo", DINERO), new Columna("utilidad", "Utilidad", DINERO))));
 		reportes.add(new DefinicionReporte("cartera", "Cartera por edades", "Lo que debe cada cliente según los días de vencida",
 				"Ventas", false, true, """
@@ -95,6 +99,20 @@ public class CatalogoReportes {
 						new Columna("cantidad", "Cantidad", CANTIDAD), new Columna("costo_promedio", "Costo promedio", DINERO),
 						new Columna("valor", "Valor", DINERO))));
 		agregarDesperdicio();
+		agregarTrabajosPorFacturar();
+	}
+
+	// Cuentas abiertas: trabajos hechos que todavia no se facturan
+	private void agregarTrabajosPorFacturar() {
+		reportes.add(new DefinicionReporte("trabajos-por-facturar", "Trabajos por facturar",
+				"Cuentas abiertas: trabajos hechos, su costo, lo pagado y lo que falta", "Ventas", false, true, """
+						select cuenta, cliente, abierta, ultimo_trabajo, trabajos, total, costo, pagado, falta
+						from reportes.trabajos_por_facturar()
+						""", List.of(new Columna("cuenta", "Cuenta", TEXTO), new Columna("cliente", "Cliente", TEXTO),
+						new Columna("abierta", "Abierta", FECHA), new Columna("ultimo_trabajo", "Último trabajo", FECHA),
+						new Columna("trabajos", "Trabajos", ENTERO), new Columna("total", "Total", DINERO),
+						new Columna("costo", "Costo del material", DINERO), new Columna("pagado", "Pagado", DINERO),
+						new Columna("falta", "Falta", DINERO))));
 	}
 
 	// Desperdicio por mes y material: lo que se carga a trabajos y lo que es perdida

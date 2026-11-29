@@ -62,7 +62,7 @@ public class ReporteMapper {
 		for (ProductoVendido p : t.productos()) {
 			productos.add(new ProductoVendidoResponse(p.producto(), p.unidad(), p.cantidad(), p.ventas()));
 		}
-		return new TableroResponse(t.vendidoHoy(), t.ventasHoy(), t.facturadoMes(), t.cobradoMes(), t.gastadoMes(),
+		return new TableroResponse(t.vendidoHoy(), t.ventasHoy(), t.facturadoMes(), t.cobradoMes(), t.gastadoMes(), t.desperdicioMes(),
 				new EstadoFinancieroResponse(e.dinero(), e.nosDeben(), e.vencido(), e.debemos(), e.inventario(),
 						e.anticiposClientes(), e.porAgotarse()),
 				semanas, meses, gastos, productos);

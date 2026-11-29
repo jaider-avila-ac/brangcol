@@ -81,10 +81,20 @@ public class CuentaConsultaRepository {
 				from ventas.cuenta_abierta c
 				join cartera.pago p on p.empresa_id = c.empresa_id and p.cuenta_abierta_id = c.id
 				where c.codigo = ?
-				order by p.fecha, p.id
+				union all
+				select p.codigo, p.numero, p.fecha, a.valor, case when a.anulada then 'ANULADO' else p.estado end, a.saldo_antes, a.saldo_despues,
+				       (select string_agg(mp.nombre, ', ' order by pm.id) from cartera.pago_medio pm
+				        join tesoreria.medio_pago mp on mp.empresa_id = pm.empresa_id and mp.id = pm.medio_pago_id
+				        where pm.empresa_id = p.empresa_id and pm.pago_id = p.id)
+				from ventas.cuenta_abierta c
+				join ventas.factura f on f.empresa_id = c.empresa_id and f.id = c.factura_id and f.estado <> 'BORRADOR'
+				join cartera.aplicacion a on a.empresa_id = f.empresa_id and a.factura_id = f.id and a.origen = 'PAGO'
+				join cartera.pago p on p.empresa_id = a.empresa_id and p.id = a.pago_id and p.cuenta_abierta_id is null
+				where c.codigo = ?
+				order by 3, 1
 				""", (rs, n) -> new AbonoCuenta(rs.getString("codigo"), rs.getString("numero"),
 				rs.getObject("fecha", LocalDate.class), rs.getString("medios"), rs.getBigDecimal("valor_total"),
-				rs.getString("estado"), rs.getBigDecimal("saldo_antes"), rs.getBigDecimal("saldo_despues")), codigo);
+				rs.getString("estado"), rs.getBigDecimal("saldo_antes"), rs.getBigDecimal("saldo_despues")), codigo, codigo);
 	}
 
 	private static CuentaResumen resumen(ResultSet rs) throws SQLException {

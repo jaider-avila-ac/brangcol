@@ -79,6 +79,9 @@ class CuentaAbiertaFlujoTest extends PruebaIntegracion {
 			.andExpect(jsonPath("$.abonos[0].saldoAntes").value(100000.0))
 			.andExpect(jsonPath("$.abonos[0].saldoDespues").value(60000.0));
 		mvc.perform(get("/api/v1/ventas/cuentas?estado=ABIERTA").cookie(admin)).andExpect(jsonPath("$.length()").value(1));
+		mvc.perform(get("/api/v1/reportes/trabajos-por-facturar").cookie(admin))
+			.andExpect(jsonPath("$.filas[0].pagado").value(40000.0))
+			.andExpect(jsonPath("$.filas[0].falta").value(60000.0));
 		String facturada = texto(mvc.perform(json(post("/api/v1/ventas/cuentas/" + cuenta + "/facturar").cookie(admin), "{}"))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.resumen.estado").value("FACTURADA")));
@@ -101,6 +104,21 @@ class CuentaAbiertaFlujoTest extends PruebaIntegracion {
 				{"motivo":"Error"}
 				""")).andExpect(jsonPath("$.estado").value("ANULADO"));
 		mvc.perform(get("/api/v1/inventario/desperdicios").cookie(admin)).andExpect(jsonPath("$.length()").value(2));
+		mvc.perform(get("/api/v1/reportes/finanzas").cookie(admin))
+			.andExpect(jsonPath("$.filas[10].concepto").value("Pérdida por desperdicio en el periodo"))
+			.andExpect(jsonPath("$.filas[10].valor").value(2500.0));
+		mvc.perform(get("/api/v1/reportes/tablero").cookie(admin)).andExpect(jsonPath("$.desperdicioMes").value(2500.0));
+
+		// Autorizacion de precio en el momento: sirve una sola vez
+		String autorizacion = leer(mvc.perform(json(post("/api/v1/ventas/autorizaciones").cookie(admin),
+				"{\"correo\":\"" + correo + "\",\"contrasena\":\"" + DatosPrueba.CLAVE + "\"}")).andExpect(status().isOk()), "$.codigo");
+		String conAutorizacion = """
+				{"cliente":"%s","formaPago":"CREDITO","autorizacion":"%s","lineas":[{"descripcion":"Aviso","cantidad":1,"precio":1000}]}
+				""".formatted(cliente, autorizacion);
+		mvc.perform(json(post("/api/v1/ventas").cookie(admin), conAutorizacion)).andExpect(status().isCreated());
+		mvc.perform(json(post("/api/v1/ventas").cookie(admin), conAutorizacion)).andExpect(status().isForbidden());
+		mvc.perform(json(post("/api/v1/ventas/autorizaciones").cookie(admin), "{\"correo\":\"" + correo + "\",\"contrasena\":\"mala\"}"))
+			.andExpect(status().isForbidden());
 		mvc.perform(get("/api/v1/reportes/desperdicio").cookie(admin))
 			.andExpect(jsonPath("$.filas[0].total").value(2500.0));
 	}

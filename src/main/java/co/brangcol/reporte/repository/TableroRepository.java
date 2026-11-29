@@ -38,10 +38,11 @@ public class TableroRepository {
 	public BigDecimal[] mes(LocalDate desde, LocalDate hasta) {
 		return jdbc.queryForObject("""
 				select r.facturado, r.cobrado,
-				       (select coalesce(sum(total), 0) from reportes.gastos_por_concepto(?, ?)) as gastado
+				       (select coalesce(sum(total), 0) from reportes.gastos_por_concepto(?, ?)) as gastado,
+				       reportes.perdida_desperdicio(?, ?) as desperdicio
 				from reportes.resumen_periodo(?, ?) r
 				""", (rs, n) -> new BigDecimal[] { rs.getBigDecimal("facturado"), rs.getBigDecimal("cobrado"),
-				rs.getBigDecimal("gastado") }, desde, hasta, desde, hasta);
+				rs.getBigDecimal("gastado"), rs.getBigDecimal("desperdicio") }, desde, hasta, desde, hasta, desde, hasta);
 	}
 
 	public EstadoFinanciero estado() {

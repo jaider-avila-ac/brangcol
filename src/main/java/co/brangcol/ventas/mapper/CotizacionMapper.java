@@ -34,7 +34,7 @@ public class CotizacionMapper {
 
 	public NuevaCotizacion aNueva(CotizacionRequest r) {
 		return new NuevaCotizacion(r.cliente(), r.vendedor(), r.vigencia(), r.mostrarTotal(), r.condiciones(),
-				r.observaciones(), ventaMapper.aLineas(r.lineas()));
+				r.observaciones(), ventaMapper.aLineas(r.lineas()), r.autorizacion());
 	}
 
 	public PageResponse<CotizacionResumenResponse> aPagina(Pagina<CotizacionResumen> pagina, int numero, int tamano) {

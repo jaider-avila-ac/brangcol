@@ -32,7 +32,7 @@ public class TableroServiceImpl implements TableroService {
 		LocalDate inicioMes = hoy.withDayOfMonth(1);
 		BigDecimal[] ventasHoy = tableroRepository.ventasDe(hoy);
 		BigDecimal[] mes = tableroRepository.mes(inicioMes, hoy);
-		return new Tablero(ventasHoy[0], ventasHoy[1].longValue(), mes[0], mes[1], mes[2], tableroRepository.estado(),
+		return new Tablero(ventasHoy[0], ventasHoy[1].longValue(), mes[0], mes[1], mes[2], mes[3], tableroRepository.estado(),
 				tableroRepository.semanas(), tableroRepository.meses(), tableroRepository.gastos(inicioMes, hoy),
 				tableroRepository.productos(inicioMes, hoy));
 	}

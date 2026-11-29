@@ -16,7 +16,7 @@ public interface CuentaAbiertaService {
 
 	CuentaAbierta abrir(String cliente, String observaciones);
 
-	CuentaAbierta agregarTrabajos(String codigo, List<NuevaLinea> lineas);
+	CuentaAbierta agregarTrabajos(String codigo, List<NuevaLinea> lineas, String autorizacion);
 
 	CuentaAbierta quitarTrabajo(String codigo, int orden);
 
