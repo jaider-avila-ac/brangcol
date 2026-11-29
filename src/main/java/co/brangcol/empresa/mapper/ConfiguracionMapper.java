@@ -12,13 +12,13 @@ public class ConfiguracionMapper {
 		return new ConfiguracionDto(configuracion.decimalesCantidad(), configuracion.decimalesPrecio(),
 				configuracion.controlaInventario(), configuracion.permiteInventarioNegativo(),
 				configuracion.maxSesionesPorUsuario(), configuracion.minutosInactividad(),
-				configuracion.aplicacionPagos(), configuracion.rebajaMaxima());
+				configuracion.aplicacionPagos());
 	}
 
 	public ConfiguracionEmpresa aModelo(ConfiguracionDto dto) {
 		return new ConfiguracionEmpresa(dto.decimalesCantidad(), dto.decimalesPrecio(), dto.controlaInventario(),
 				dto.permiteInventarioNegativo(), dto.maxSesionesPorUsuario(), dto.minutosInactividad(),
-				dto.aplicacionPagos(), dto.rebajaMaxima());
+				dto.aplicacionPagos());
 	}
 
 }

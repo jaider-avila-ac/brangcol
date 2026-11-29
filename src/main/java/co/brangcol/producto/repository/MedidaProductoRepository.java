@@ -20,12 +20,12 @@ public class MedidaProductoRepository {
 
 	public MedidaProducto obtener(String codigo) {
 		List<MedidaProducto> medidas = jdbc.query("""
-				select forma_cobro, ancho_fijo_cm, valor_cm2, factores_precio,
+				select forma_cobro, ancho_fijo_cm, valor_cm2, valor_cm2_minimo, factores_precio,
 				       case when plataforma.tiene_permiso('ventas:costo:ver') or plataforma.tiene_permiso('productos:item:gestionar')
 				            then costo_promedio end as costo_promedio
 				from producto.item where codigo = ?
 				""", (rs, n) -> new MedidaProducto(rs.getString("forma_cobro"), rs.getBigDecimal("ancho_fijo_cm"),
-				rs.getBigDecimal("valor_cm2"), lista((Object[]) rs.getArray("factores_precio").getArray()),
+				rs.getBigDecimal("valor_cm2"), rs.getBigDecimal("valor_cm2_minimo"), lista((Object[]) rs.getArray("factores_precio").getArray()),
 				rs.getBigDecimal("costo_promedio")),
 				codigo);
 		return medidas.isEmpty() ? null : medidas.get(0);
@@ -33,10 +33,10 @@ public class MedidaProductoRepository {
 
 	public int guardar(String codigo, MedidaProducto m) {
 		return jdbc.update("""
-				update producto.item set forma_cobro = ?, ancho_fijo_cm = ?, valor_cm2 = ?,
+				update producto.item set forma_cobro = ?, ancho_fijo_cm = ?, valor_cm2 = ?, valor_cm2_minimo = ?,
 				       factores_precio = string_to_array(?, ',')::numeric[]
 				where codigo = ?
-				""", m.formaCobro(), m.anchoFijo(), m.valorCm2(), texto(m.factoresPrecio()), codigo);
+				""", m.formaCobro(), m.anchoFijo(), m.valorCm2(), m.valorCm2Minimo(), texto(m.factoresPrecio()), codigo);
 	}
 
 	public String unidad(String codigo) {

@@ -48,6 +48,7 @@ public class MedidaProductoServiceImpl implements MedidaProductoService {
 		}
 		BigDecimal ancho = null;
 		BigDecimal valor = null;
+		BigDecimal minimo = null;
 		List<BigDecimal> factoresPrecio = List.of();
 		if ("AREA".equals(m.formaCobro())) {
 			Numeros.ceroOMas(m.valorCm2(), "Escriba el valor del centímetro cuadrado");
@@ -59,9 +60,10 @@ public class MedidaProductoServiceImpl implements MedidaProductoService {
 			}
 			ancho = m.anchoFijo();
 			valor = m.valorCm2();
+			minimo = Numeros.ceroOMasOpcional(m.valorCm2Minimo(), "El valor mínimo del centímetro cuadrado no puede ser negativo");
 			factoresPrecio = limpiar(m.factoresPrecio());
 		}
-		if (medidaRepository.guardar(codigo, new MedidaProducto(m.formaCobro(), ancho, valor, factoresPrecio, null)) == 0) {
+		if (medidaRepository.guardar(codigo, new MedidaProducto(m.formaCobro(), ancho, valor, minimo, factoresPrecio, null)) == 0) {
 			throw new NegocioException(HttpStatus.NOT_FOUND, "Producto no encontrado");
 		}
 		return medidaRepository.obtener(codigo);

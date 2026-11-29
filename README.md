@@ -228,11 +228,11 @@ Una por cliente. Los trabajos viven en una factura en borrador y descuentan el m
 
 ### Precios
 
-El precio del producto es de referencia y se ajusta en cada linea. Venderlo por debajo del costo o con mas rebaja que `rebajaMaxima` (Empresa → Configuracion) exige `ventas:precio:autorizar`; sin ese permiso no se guarda; el costo y la ganancia se ven con `ventas:costo:ver`.
+El precio del producto es de referencia y se ajusta en cada linea. Cada producto puede tener un minimo opcional (`precioMinimo` por unidad, o `valorCm2Minimo` si se cobra por medida; en una presentacion va en proporcion). Venderlo por debajo del costo o del minimo exige `ventas:precio:autorizar`; sin ese permiso no se guarda; el costo y la ganancia se ven con `ventas:costo:ver`. No hay rebaja maxima general.
 
 | Metodo | Ruta | Uso |
 |---|---|---|
-| GET | `/ventas/reglas-precio` | Rebaja maxima y si quien vende ve costos o puede vender por debajo |
+| GET | `/ventas/reglas-precio` | Si quien vende ve costos o puede vender por debajo del costo o del minimo |
 
 Numeraciones (`/api/v1/empresa/numeraciones`): `GET` lista prefijo, numero siguiente, digitos (minimo 4) y como saldra; `PUT /{codigo}` los cambia (con el mismo prefijo el numero solo avanza; las de resolucion DIAN no se cambian).
 

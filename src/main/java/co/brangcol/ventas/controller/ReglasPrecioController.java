@@ -7,7 +7,7 @@ import co.brangcol.ventas.dto.ReglasPrecioResponse;
 import co.brangcol.ventas.model.ReglasPrecio;
 import co.brangcol.ventas.service.ReglasPrecioService;
 
-// Lo que necesita la pantalla de venta para avisar antes de guardar: rebaja maxima y si quien vende ve costos o autoriza
+// Lo que necesita la pantalla de venta para avisar antes de guardar: si quien vende ve costos o autoriza precios
 @RestController
 public class ReglasPrecioController {
 
@@ -20,7 +20,7 @@ public class ReglasPrecioController {
 	@GetMapping("/api/v1/ventas/reglas-precio")
 	public ReglasPrecioResponse obtener() {
 		ReglasPrecio r = reglasService.obtener();
-		return new ReglasPrecioResponse(r.rebajaMaxima(), r.veCosto(), r.autoriza());
+		return new ReglasPrecioResponse(r.veCosto(), r.autoriza());
 	}
 
 }

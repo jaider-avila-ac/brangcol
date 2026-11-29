@@ -73,6 +73,7 @@ public class ValidadorItem {
 			marcaService.validar(d.marca());
 		}
 		Numeros.ceroOMas(d.precioVenta(), "El precio no puede ser negativo");
+		Numeros.ceroOMasOpcional(d.precioMinimo(), "El precio mínimo no puede ser negativo");
 		validarCodigosBarras(d);
 		validarUnidades(d);
 	}

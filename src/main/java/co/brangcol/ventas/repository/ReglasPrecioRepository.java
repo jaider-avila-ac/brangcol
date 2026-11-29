@@ -16,11 +16,9 @@ public class ReglasPrecioRepository {
 
 	public ReglasPrecio obtener() {
 		return jdbc.queryForObject("""
-				select rebaja_maxima, plataforma.tiene_permiso('ventas:costo:ver') as ve_costo,
+				select plataforma.tiene_permiso('ventas:costo:ver') as ve_costo,
 				       plataforma.tiene_permiso('ventas:precio:autorizar') as autoriza
-				from plataforma.empresa_configuracion
-				""", (rs, n) -> new ReglasPrecio(rs.getBigDecimal("rebaja_maxima"), rs.getBoolean("ve_costo"),
-				rs.getBoolean("autoriza")));
+				""", (rs, n) -> new ReglasPrecio(rs.getBoolean("ve_costo"), rs.getBoolean("autoriza")));
 	}
 
 }

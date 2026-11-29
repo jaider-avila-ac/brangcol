@@ -49,7 +49,7 @@ public class ItemMapper {
 		return new DatosItem(r.tipo(), Textos.codigo(r.sku()), Textos.nombreCatalogo(r.nombre()),
 				Textos.vacioANulo(r.descripcion()), Textos.vacioANulo(r.categoria()), Textos.vacioANulo(r.marca()),
 				r.unidad(), Boolean.TRUE.equals(r.permiteFraccion()), Textos.vacioANulo(r.impuesto()),
-				r.precioVenta() == null ? BigDecimal.ZERO : r.precioVenta(), !Boolean.FALSE.equals(r.seVende()),
+				r.precioVenta() == null ? BigDecimal.ZERO : r.precioVenta(), r.precioMinimo(), !Boolean.FALSE.equals(r.seVende()),
 				!Boolean.FALSE.equals(r.seCompra()), !Boolean.FALSE.equals(r.manejaInventario()), codigos, unidades);
 	}
 
@@ -65,7 +65,7 @@ public class ItemMapper {
 				: new ItemResponse.Referencia(i.marca(), i.marcaNombre());
 		return new ItemResponse(i.codigo(), i.sku(), i.nombre(), i.descripcion(), i.tipo(), i.seVende(), i.seCompra(),
 				i.manejaInventario(), categoria, marca, i.unidad(), i.unidadSimbolo(), i.permiteFraccion(),
-				i.impuesto(), i.tarifaImpuesto(), i.precioVenta(), i.costoPromedio(), i.ultimoCosto(), i.activo(),
+				i.impuesto(), i.tarifaImpuesto(), i.precioVenta(), i.precioMinimo(), i.costoPromedio(), i.ultimoCosto(), i.activo(),
 				i.codigosBarras(), unidades, i.formaCobro());
 	}
 

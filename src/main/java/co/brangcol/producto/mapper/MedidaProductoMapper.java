@@ -14,12 +14,12 @@ import co.brangcol.producto.model.MedidaProducto;
 public class MedidaProductoMapper {
 
 	public MedidaProducto aMedida(MedidaProductoRequest r) {
-		return new MedidaProducto(r.formaCobro(), r.anchoFijo(), r.valorCm2(),
+		return new MedidaProducto(r.formaCobro(), r.anchoFijo(), r.valorCm2(), r.valorCm2Minimo(),
 				r.factoresPrecio() == null ? List.of() : r.factoresPrecio(), null);
 	}
 
 	public MedidaProductoResponse aRespuesta(MedidaProducto m) {
-		return new MedidaProductoResponse(m.formaCobro(), m.anchoFijo(), m.valorCm2(), m.factoresPrecio(),
+		return new MedidaProductoResponse(m.formaCobro(), m.anchoFijo(), m.valorCm2(), m.valorCm2Minimo(), m.factoresPrecio(),
 				m.costoUnidad());
 	}
 
