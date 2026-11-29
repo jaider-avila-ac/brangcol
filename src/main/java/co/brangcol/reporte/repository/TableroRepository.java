@@ -30,9 +30,9 @@ public class TableroRepository {
 
 	public BigDecimal[] ventasDe(LocalDate dia) {
 		return jdbc.queryForObject("""
-				select coalesce(sum(total), 0) as total, count(*) as documentos from ventas.factura
-				where estado = 'EMITIDA' and fecha = ?
-				""", (rs, n) -> new BigDecimal[] { rs.getBigDecimal("total"), rs.getBigDecimal("documentos") }, dia);
+				select coalesce(sum(total), 0) as total, count(*) filter (where es_factura) as documentos
+				from reportes.ventas_documentos(?, ?)
+				""", (rs, n) -> new BigDecimal[] { rs.getBigDecimal("total"), rs.getBigDecimal("documentos") }, dia, dia);
 	}
 
 	public BigDecimal[] mes(LocalDate desde, LocalDate hasta) {
