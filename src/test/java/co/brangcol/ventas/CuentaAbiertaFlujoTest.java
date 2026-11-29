@@ -75,7 +75,9 @@ class CuentaAbiertaFlujoTest extends PruebaIntegracion {
 				""".formatted(efectivo.get(0), cajas.get(0))))
 			.andExpect(jsonPath("$.resumen.abonado").value(40000.0))
 			.andExpect(jsonPath("$.resumen.falta").value(60000.0))
-			.andExpect(jsonPath("$.abonos[0].medios").value("Efectivo"));
+			.andExpect(jsonPath("$.abonos[0].medios").value("Efectivo"))
+			.andExpect(jsonPath("$.abonos[0].saldoAntes").value(100000.0))
+			.andExpect(jsonPath("$.abonos[0].saldoDespues").value(60000.0));
 		mvc.perform(get("/api/v1/ventas/cuentas?estado=ABIERTA").cookie(admin)).andExpect(jsonPath("$.length()").value(1));
 		String facturada = texto(mvc.perform(json(post("/api/v1/ventas/cuentas/" + cuenta + "/facturar").cookie(admin), "{}"))
 			.andExpect(status().isOk())

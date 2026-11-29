@@ -44,7 +44,8 @@ public class CuentaAbiertaMapper {
 		}
 		List<AbonoCuentaResponse> abonos = new ArrayList<>();
 		for (AbonoCuenta a : cuenta.abonos()) {
-			abonos.add(new AbonoCuentaResponse(a.codigo(), a.numero(), a.fecha(), a.medios(), a.valor(), a.estado()));
+			abonos.add(new AbonoCuentaResponse(a.codigo(), a.numero(), a.fecha(), a.medios(), a.valor(), a.estado(),
+					a.saldoAntes(), a.saldoDespues()));
 		}
 		return new CuentaResponse(aResumen(e.resumen()), e.clienteDocumento(), e.clienteDireccion(), e.clienteTelefono(),
 				e.clienteCorreo(), e.observaciones(), e.motivoAnulacion(), trabajos, abonos);

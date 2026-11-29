@@ -72,7 +72,7 @@ public class CuentaConsultaRepository {
 
 	public List<AbonoCuenta> abonos(String codigo) {
 		return jdbc.query("""
-				select p.codigo, p.numero, p.fecha, p.valor_total, p.estado,
+				select p.codigo, p.numero, p.fecha, p.valor_total, p.estado, p.saldo_antes, p.saldo_despues,
 				       (select string_agg(mp.nombre, ', ' order by pm.id) from cartera.pago_medio pm
 				        join tesoreria.medio_pago mp on mp.empresa_id = pm.empresa_id and mp.id = pm.medio_pago_id
 				        where pm.empresa_id = p.empresa_id and pm.pago_id = p.id) as medios
@@ -82,7 +82,7 @@ public class CuentaConsultaRepository {
 				order by p.fecha, p.id
 				""", (rs, n) -> new AbonoCuenta(rs.getString("codigo"), rs.getString("numero"),
 				rs.getObject("fecha", LocalDate.class), rs.getString("medios"), rs.getBigDecimal("valor_total"),
-				rs.getString("estado")), codigo);
+				rs.getString("estado"), rs.getBigDecimal("saldo_antes"), rs.getBigDecimal("saldo_despues")), codigo);
 	}
 
 	private static CuentaResumen resumen(ResultSet rs) throws SQLException {

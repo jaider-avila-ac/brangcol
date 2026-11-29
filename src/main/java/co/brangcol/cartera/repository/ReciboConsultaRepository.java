@@ -59,16 +59,19 @@ public class ReciboConsultaRepository {
 				       case when t.numero_documento is null then null
 				            else td.abreviatura || ' ' || t.numero_documento || coalesce('-' || t.dv, '') end as documento,
 				       p.valor_total, p.valor_aplicado, p.valor_saldo_favor, p.estado, p.observacion, p.motivo_anulacion,
-				       (select btrim(pe.nombres || ' ' || coalesce(pe.apellidos, '')) from plataforma.persona pe where pe.id = p.creado_por) as recibio
+				       (select btrim(pe.nombres || ' ' || coalesce(pe.apellidos, '')) from plataforma.persona pe where pe.id = p.creado_por) as recibio,
+				       ca.codigo as cuenta, ca.numero as cuenta_numero, p.saldo_antes, p.saldo_despues
 				from cartera.pago p
 				join tercero.tercero t on t.empresa_id = p.empresa_id and t.id = p.tercero_id
 				left join parametro.tipo_documento_identidad td on td.id = t.tipo_documento_id
+				left join ventas.cuenta_abierta ca on ca.empresa_id = p.empresa_id and ca.id = p.cuenta_abierta_id
 				where p.codigo = ?
 				""", (rs, n) -> new ReciboEncabezado(rs.getString("codigo"), rs.getString("numero"), rs.getString("tipo"),
 				rs.getObject("fecha", LocalDate.class), rs.getString("cliente_codigo"), rs.getString("nombre_completo"),
 				rs.getString("documento"), rs.getBigDecimal("valor_total"), rs.getBigDecimal("valor_aplicado"),
 				rs.getBigDecimal("valor_saldo_favor"), rs.getString("estado"), rs.getString("observacion"),
-				rs.getString("motivo_anulacion"), rs.getString("recibio")), codigo);
+				rs.getString("motivo_anulacion"), rs.getString("recibio"), rs.getString("cuenta"), rs.getString("cuenta_numero"),
+				rs.getBigDecimal("saldo_antes"), rs.getBigDecimal("saldo_despues")), codigo);
 		return encontrados.isEmpty() ? null : encontrados.get(0);
 	}
 
@@ -87,14 +90,14 @@ public class ReciboConsultaRepository {
 
 	public List<AplicacionRecibo> facturas(String codigo) {
 		return jdbc.query("""
-				select f.codigo, f.numero_completo, a.valor
+				select f.codigo, f.numero_completo, a.valor, a.saldo_antes, a.saldo_despues
 				from cartera.pago p
 				join cartera.aplicacion a on a.empresa_id = p.empresa_id and a.pago_id = p.id
 				join ventas.factura f on f.empresa_id = a.empresa_id and f.id = a.factura_id
 				where p.codigo = ? and (not a.anulada or p.estado = 'ANULADO')
 				order by a.id
 				""", (rs, n) -> new AplicacionRecibo(rs.getString("codigo"), rs.getString("numero_completo"),
-				rs.getBigDecimal("valor")), codigo);
+				rs.getBigDecimal("valor"), rs.getBigDecimal("saldo_antes"), rs.getBigDecimal("saldo_despues")), codigo);
 	}
 
 	private static ReciboResumen resumen(ResultSet rs) throws SQLException {

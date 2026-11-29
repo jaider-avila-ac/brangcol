@@ -65,11 +65,12 @@ public class ReciboMapper {
 		}
 		List<AplicacionReciboResponse> facturas = new ArrayList<>();
 		for (AplicacionRecibo a : recibo.facturas()) {
-			facturas.add(new AplicacionReciboResponse(a.factura(), a.numero(), a.valor()));
+			facturas.add(new AplicacionReciboResponse(a.factura(), a.numero(), a.valor(), a.saldoAntes(), a.saldoDespues()));
 		}
 		return new ReciboResponse(e.codigo(), e.numero(), e.tipo(), e.fecha(), e.clienteCodigo(), e.cliente(),
 				e.clienteDocumento(), e.valor(), e.aplicado(), e.aFavor(), e.estado(), e.observacion(),
-				e.motivoAnulacion(), e.recibidoPor(), medios, facturas);
+				e.motivoAnulacion(), e.recibidoPor(), e.cuenta(), e.cuentaNumero(), e.saldoAntes(), e.saldoDespues(), medios,
+				facturas);
 	}
 
 }
