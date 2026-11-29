@@ -16,6 +16,7 @@ import co.brangcol.inventario.model.NuevoDesperdicio;
 import co.brangcol.inventario.repository.DesperdicioRepository;
 import co.brangcol.inventario.service.DesperdicioService;
 import co.brangcol.shared.error.NegocioException;
+import co.brangcol.shared.numero.Numeros;
 import tools.jackson.databind.json.JsonMapper;
 
 @Service
@@ -55,9 +56,7 @@ public class DesperdicioServiceImpl implements DesperdicioService {
 		if (d.item() == null || !CODIGO.matcher(d.item()).matches()) {
 			fallar("Elija el material");
 		}
-		if (d.cantidad() == null || d.cantidad().signum() <= 0) {
-			fallar("Escriba cuánto se desperdició");
-		}
+		Numeros.mayorQueCero(d.cantidad(), "Escriba cuánto se desperdició");
 		if (d.en() != null && !d.en().isBlank() && !UNIDAD.matcher(d.en()).matches()) {
 			fallar("La unidad no es válida");
 		}

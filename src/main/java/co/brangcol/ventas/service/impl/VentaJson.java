@@ -1,6 +1,5 @@
 package co.brangcol.ventas.service.impl;
 
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -16,6 +15,7 @@ import co.brangcol.ventas.model.MaterialUsado;
 import co.brangcol.ventas.model.NuevaLinea;
 import co.brangcol.ventas.model.NuevaVenta;
 import co.brangcol.ventas.model.NuevoPagoVenta;
+import co.brangcol.shared.numero.Numeros;
 import tools.jackson.databind.json.JsonMapper;
 
 // Valida lo que llega del usuario y lo convierte al JSON que esperan las funciones de ventas
@@ -25,8 +25,6 @@ public class VentaJson {
 	private static final Pattern CODIGO = Pattern.compile("^[A-Za-z0-9]{12,16}$");
 
 	private static final Pattern UNIDAD = Pattern.compile("^[A-Za-z0-9]{1,4}$");
-
-	private static final BigDecimal CIEN = new BigDecimal("100");
 
 	private static final int MAXIMO_LINEAS = 300;
 
@@ -90,15 +88,9 @@ public class VentaJson {
 		}
 		List<Map<String, Object>> json = new ArrayList<>();
 		for (NuevaLinea l : lineas) {
-			if (l.cantidad() == null || l.cantidad().signum() <= 0) {
-				fallar("La cantidad de cada línea debe ser mayor que cero");
-			}
-			if (l.precio() != null && l.precio().signum() < 0) {
-				fallar("El precio no puede ser negativo");
-			}
-			if (l.descuento() != null && (l.descuento().signum() < 0 || l.descuento().compareTo(CIEN) > 0)) {
-				fallar("El descuento va de 0 a 100 %");
-			}
+			Numeros.mayorQueCero(l.cantidad(), "La cantidad de cada línea debe ser mayor que cero");
+			Numeros.ceroOMasOpcional(l.precio(), "El precio no puede ser negativo");
+			Numeros.porcentajeOpcional(l.descuento(), "El descuento va de 0 a 100 %");
 			Map<String, Object> linea = new LinkedHashMap<>();
 			boolean deCotizacion = l.cotizacionLinea() != null;
 			boolean deCatalogo = l.item() != null && !l.item().isBlank();
@@ -131,10 +123,10 @@ public class VentaJson {
 	// Medidas en centimetros y material usado (25 cm, 250 ml)
 	private void medida(NuevaLinea l, Map<String, Object> linea) {
 		if (l.ancho() != null) {
-			linea.put("ancho", positivo(l.ancho(), "El ancho debe ser mayor que cero"));
+			linea.put("ancho", Numeros.mayorQueCero(l.ancho(), "El ancho debe ser mayor que cero"));
 		}
 		if (l.alto() != null) {
-			linea.put("alto", positivo(l.alto(), "El largo debe ser mayor que cero"));
+			linea.put("alto", Numeros.mayorQueCero(l.alto(), "El largo debe ser mayor que cero"));
 		}
 		if (l.materiales() == null || l.materiales().isEmpty()) {
 			return;
@@ -146,7 +138,7 @@ public class VentaJson {
 		for (MaterialUsado m : l.materiales()) {
 			Map<String, Object> material = new LinkedHashMap<>();
 			material.put("item", codigoObligatorio(m.item(), "Elija el material usado"));
-			material.put("cantidad", positivo(m.cantidad(), "La cantidad de material usado debe ser mayor que cero"));
+			material.put("cantidad", Numeros.mayorQueCero(m.cantidad(), "La cantidad de material usado debe ser mayor que cero"));
 			if (m.en() != null && !m.en().isBlank() && !UNIDAD.matcher(m.en()).matches()) {
 				fallar("La unidad del material usado no es válida");
 			}
@@ -156,22 +148,13 @@ public class VentaJson {
 		linea.put("materiales", materiales);
 	}
 
-	private BigDecimal positivo(BigDecimal valor, String mensaje) {
-		if (valor == null || valor.signum() <= 0) {
-			fallar(mensaje);
-		}
-		return valor;
-	}
-
 	private List<Map<String, Object>> pagos(List<NuevoPagoVenta> pagos) {
 		List<Map<String, Object>> json = new ArrayList<>();
 		if (pagos == null) {
 			return json;
 		}
 		for (NuevoPagoVenta p : pagos) {
-			if (p.valor() == null || p.valor().signum() < 0) {
-				fallar("El valor de un pago no es válido");
-			}
+			Numeros.ceroOMas(p.valor(), "El valor de un pago no es válido");
 			if (p.valor().signum() == 0) {
 				continue;
 			}

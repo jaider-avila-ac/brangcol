@@ -14,6 +14,7 @@ import co.brangcol.cartera.model.NuevaAplicacion;
 import co.brangcol.cartera.model.NuevoMedio;
 import co.brangcol.cartera.model.NuevoRecibo;
 import co.brangcol.shared.error.NegocioException;
+import co.brangcol.shared.numero.Numeros;
 import tools.jackson.databind.json.JsonMapper;
 
 // Valida el recibo y lo convierte al JSON de cartera.registrar_recibo
@@ -53,9 +54,7 @@ public class ReciboJson {
 		}
 		List<Map<String, Object>> json = new ArrayList<>();
 		for (NuevoMedio m : medios) {
-			if (m.valor() == null || m.valor().signum() < 0) {
-				fallar("El valor de un medio de pago no es válido");
-			}
+			Numeros.ceroOMas(m.valor(), "El valor de un medio de pago no es válido");
 			if (m.valor().signum() == 0) {
 				continue;
 			}
@@ -81,9 +80,7 @@ public class ReciboJson {
 			fallar("Un recibo se reparte hasta en " + MAXIMO + " facturas");
 		}
 		for (NuevaAplicacion f : facturas) {
-			if (f.valor() == null || f.valor().signum() < 0) {
-				fallar("El valor aplicado a una factura no es válido");
-			}
+			Numeros.ceroOMas(f.valor(), "El valor aplicado a una factura no es válido");
 			if (f.valor().signum() == 0) {
 				continue;
 			}

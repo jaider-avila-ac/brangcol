@@ -14,6 +14,7 @@ import co.brangcol.compras.repository.CompraRepository;
 import co.brangcol.compras.service.CompraConsultaService;
 import co.brangcol.compras.service.CompraService;
 import co.brangcol.shared.error.NegocioException;
+import co.brangcol.shared.numero.Numeros;
 
 @Service
 public class CompraServiceImpl implements CompraService {
@@ -58,9 +59,7 @@ public class CompraServiceImpl implements CompraService {
 	@Override
 	@Transactional
 	public Compra usarSaldoFavor(String codigo, BigDecimal valor) {
-		if (valor == null || valor.signum() <= 0) {
-			throw new NegocioException(HttpStatus.BAD_REQUEST, "Escriba el valor a cruzar");
-		}
+		Numeros.mayorQueCero(valor, "Escriba el valor a cruzar");
 		compraRepository.usarSaldoFavor(codigo, valor);
 		return consultaService.obtener(codigo);
 	}

@@ -1,6 +1,5 @@
 package co.brangcol.inventario.mapper;
 
-import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -15,6 +14,7 @@ import co.brangcol.inventario.model.FiltroExistencias;
 import co.brangcol.inventario.model.Pagina;
 import co.brangcol.inventario.model.ResumenInventario;
 import co.brangcol.shared.web.PageResponse;
+import co.brangcol.shared.numero.Numeros;
 
 @Component
 public class ExistenciaMapper {
@@ -24,7 +24,7 @@ public class ExistenciaMapper {
 		for (Existencia e : pagina.items()) {
 			contenido.add(new ExistenciaResponse(e.item(), e.sku(), e.nombre(), e.unidad(), e.permiteFraccion(),
 					e.cantidad(), e.minimo(), e.costoPromedio(),
-					e.cantidad().multiply(e.costoPromedio()).setScale(2, RoundingMode.HALF_UP)));
+					Numeros.redondearDinero(e.cantidad().multiply(e.costoPromedio()))));
 		}
 		return Paginas.de(contenido, pagina.total(), filtro.pagina(), filtro.tamano());
 	}

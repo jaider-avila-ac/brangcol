@@ -11,6 +11,7 @@ import org.springframework.stereotype.Component;
 
 import co.brangcol.inventario.model.LineaInventario;
 import co.brangcol.shared.error.NegocioException;
+import co.brangcol.shared.numero.Numeros;
 
 // Valida las lineas de un documento de inventario y las convierte al JSON que esperan las funciones de la base
 @Component
@@ -26,9 +27,7 @@ public class LineasJson {
 			if (!"ENTRADA".equals(l.sentido()) && !"SALIDA".equals(l.sentido())) {
 				fallar("Indique si cada producto entra o sale");
 			}
-			if (l.costo() != null && l.costo().compareTo(BigDecimal.ZERO) < 0) {
-				fallar("El costo no puede ser negativo");
-			}
+			Numeros.ceroOMasOpcional(l.costo(), "El costo no puede ser negativo");
 			separar(json);
 			json.append("{\"item\":\"").append(l.item()).append("\",\"sentido\":\"").append(l.sentido())
 				.append("\",\"cantidad\":").append(l.cantidad().toPlainString());

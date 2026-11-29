@@ -1,6 +1,5 @@
 package co.brangcol.producto.service.impl;
 
-import java.math.BigDecimal;
 import java.util.regex.Pattern;
 
 import org.springframework.http.HttpStatus;
@@ -11,6 +10,7 @@ import co.brangcol.producto.model.ExistenciaInicial;
 import co.brangcol.producto.repository.ExistenciaInicialRepository;
 import co.brangcol.producto.service.ExistenciaInicialService;
 import co.brangcol.shared.error.NegocioException;
+import co.brangcol.shared.numero.Numeros;
 
 @Service
 public class ExistenciaInicialServiceImpl implements ExistenciaInicialService {
@@ -31,12 +31,8 @@ public class ExistenciaInicialServiceImpl implements ExistenciaInicialService {
 		if (inicial.bodega() == null || !CODIGO.matcher(inicial.bodega()).matches()) {
 			fallar("Elija la bodega donde están las unidades");
 		}
-		if (inicial.cantidad() == null || inicial.cantidad().compareTo(BigDecimal.ZERO) <= 0) {
-			fallar("La cantidad inicial debe ser mayor que cero");
-		}
-		if (inicial.costo() != null && inicial.costo().compareTo(BigDecimal.ZERO) < 0) {
-			fallar("El costo no puede ser negativo");
-		}
+		Numeros.mayorQueCero(inicial.cantidad(), "La cantidad inicial debe ser mayor que cero");
+		Numeros.ceroOMasOpcional(inicial.costo(), "El costo no puede ser negativo");
 		if (inicial.presentacion() != null && !UNIDAD.matcher(inicial.presentacion()).matches()) {
 			fallar("La presentación no es válida");
 		}

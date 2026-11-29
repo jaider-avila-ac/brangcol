@@ -15,6 +15,7 @@ import co.brangcol.inventario.model.ExistenciaBodega;
 import co.brangcol.inventario.model.FiltroExistencias;
 import co.brangcol.inventario.model.Pagina;
 import co.brangcol.inventario.model.ResumenInventario;
+import co.brangcol.shared.numero.Numeros;
 
 @Repository
 public class ExistenciaRepository {
@@ -90,7 +91,7 @@ public class ExistenciaRepository {
 				    group by i.id
 				) x
 				""", (rs, n) -> new ResumenInventario(rs.getLong("productos"),
-				rs.getBigDecimal("valor").setScale(2, java.math.RoundingMode.HALF_UP), rs.getLong("bajo_minimo")));
+				Numeros.redondearDinero(rs.getBigDecimal("valor")), rs.getLong("bajo_minimo")));
 	}
 
 	public int definirMinimo(String bodega, String item, BigDecimal minimo) {

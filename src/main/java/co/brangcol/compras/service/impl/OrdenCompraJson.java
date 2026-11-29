@@ -15,6 +15,7 @@ import co.brangcol.compras.model.NuevaLineaOrden;
 import co.brangcol.compras.model.NuevaOrden;
 import co.brangcol.compras.model.NuevaRecepcion;
 import co.brangcol.shared.error.NegocioException;
+import co.brangcol.shared.numero.Numeros;
 import tools.jackson.databind.json.JsonMapper;
 
 // Valida ordenes de compra y recepciones y las convierte al JSON de las funciones de compras
@@ -56,12 +57,8 @@ public class OrdenCompraJson {
 		}
 		List<Map<String, Object>> lineas = new ArrayList<>();
 		for (NuevaLineaOrden l : o.lineas()) {
-			if (l.cantidad() == null || l.cantidad().signum() <= 0) {
-				fallar("La cantidad de cada producto debe ser mayor que cero");
-			}
-			if (l.costo() != null && l.costo().signum() < 0) {
-				fallar("El costo no puede ser negativo");
-			}
+			Numeros.mayorQueCero(l.cantidad(), "La cantidad de cada producto debe ser mayor que cero");
+			Numeros.ceroOMasOpcional(l.costo(), "El costo no puede ser negativo");
 			Map<String, Object> linea = new LinkedHashMap<>();
 			linea.put("item", codigo(l.item(), "Uno de los productos no es válido"));
 			if (l.presentacion() != null && !l.presentacion().isBlank()) {
@@ -92,9 +89,7 @@ public class OrdenCompraJson {
 		if (r.lineas() != null) {
 			List<Map<String, Object>> lineas = new ArrayList<>();
 			for (LineaRecepcion l : r.lineas()) {
-				if (l.cantidad() == null || l.cantidad().signum() < 0) {
-					fallar("La cantidad recibida no es válida");
-				}
+				Numeros.ceroOMas(l.cantidad(), "La cantidad recibida no es válida");
 				Map<String, Object> linea = new LinkedHashMap<>();
 				linea.put("orden", l.orden());
 				linea.put("cantidad", l.cantidad());

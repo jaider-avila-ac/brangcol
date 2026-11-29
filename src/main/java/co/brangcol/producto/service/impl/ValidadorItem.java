@@ -1,6 +1,5 @@
 package co.brangcol.producto.service.impl;
 
-import java.math.BigDecimal;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.regex.Pattern;
@@ -16,6 +15,7 @@ import co.brangcol.producto.model.UnidadAlterna;
 import co.brangcol.producto.service.CategoriaService;
 import co.brangcol.producto.service.MarcaService;
 import co.brangcol.shared.error.NegocioException;
+import co.brangcol.shared.numero.Numeros;
 
 // Mismas reglas que la base de datos, con mensajes claros antes de intentar guardar
 @Component
@@ -72,9 +72,7 @@ public class ValidadorItem {
 		if (d.marca() != null) {
 			marcaService.validar(d.marca());
 		}
-		if (d.precioVenta() == null || d.precioVenta().compareTo(BigDecimal.ZERO) < 0) {
-			fallar("El precio no puede ser negativo");
-		}
+		Numeros.ceroOMas(d.precioVenta(), "El precio no puede ser negativo");
 		validarCodigosBarras(d);
 		validarUnidades(d);
 	}
@@ -103,12 +101,8 @@ public class ValidadorItem {
 			if (!vistas.add(u.unidad())) {
 				fallar("Hay una unidad alterna repetida");
 			}
-			if (u.factor() == null || u.factor().compareTo(BigDecimal.ZERO) <= 0) {
-				fallar("La equivalencia de cada unidad alterna debe ser mayor que cero");
-			}
-			if (u.precioVenta() != null && u.precioVenta().compareTo(BigDecimal.ZERO) < 0) {
-				fallar("El precio de una unidad alterna no puede ser negativo");
-			}
+			Numeros.mayorQueCero(u.factor(), "La equivalencia de cada unidad alterna debe ser mayor que cero");
+			Numeros.ceroOMasOpcional(u.precioVenta(), "El precio de una unidad alterna no puede ser negativo");
 			if (!u.paraCompra() && !u.paraVenta()) {
 				fallar("Cada unidad alterna debe servir para comprar, para vender o para ambas");
 			}

@@ -19,6 +19,7 @@ import co.brangcol.cartera.repository.SaldoFavorRepository;
 import co.brangcol.cartera.service.CarteraService;
 import co.brangcol.shared.error.NegocioException;
 import co.brangcol.shared.permiso.VerificadorPermisos;
+import co.brangcol.shared.numero.Numeros;
 
 @Service
 public class CarteraServiceImpl implements CarteraService {
@@ -75,9 +76,7 @@ public class CarteraServiceImpl implements CarteraService {
 	@Override
 	@Transactional
 	public EstadoCuenta usarSaldoFavor(String cliente, String factura, BigDecimal valor) {
-		if (valor == null || valor.signum() <= 0) {
-			throw new NegocioException(HttpStatus.BAD_REQUEST, "Escriba el valor a usar");
-		}
+		Numeros.mayorQueCero(valor, "Escriba el valor a usar");
 		saldoFavorRepository.usar(cliente, factura, valor);
 		return armar(cliente);
 	}
@@ -85,9 +84,7 @@ public class CarteraServiceImpl implements CarteraService {
 	@Override
 	@Transactional
 	public EstadoCuenta devolverSaldoFavor(String cliente, BigDecimal valor, String cuenta, String medio) {
-		if (valor == null || valor.signum() <= 0) {
-			throw new NegocioException(HttpStatus.BAD_REQUEST, "Escriba el valor a devolver");
-		}
+		Numeros.mayorQueCero(valor, "Escriba el valor a devolver");
 		saldoFavorRepository.devolver(cliente, valor, cuenta, medio);
 		return armar(cliente);
 	}

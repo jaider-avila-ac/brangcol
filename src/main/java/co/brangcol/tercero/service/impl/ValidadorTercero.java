@@ -1,6 +1,5 @@
 package co.brangcol.tercero.service.impl;
 
-import java.math.BigDecimal;
 import java.util.Set;
 import java.util.regex.Pattern;
 
@@ -15,6 +14,7 @@ import co.brangcol.shared.error.NegocioException;
 import co.brangcol.tercero.model.CondicionesCliente;
 import co.brangcol.tercero.model.CondicionesProveedor;
 import co.brangcol.tercero.model.DatosTercero;
+import co.brangcol.shared.numero.Numeros;
 
 // Mismas reglas que la base de datos, para responder con un mensaje claro antes de intentar guardar
 @Component
@@ -111,9 +111,7 @@ public class ValidadorTercero {
 
 	private void validarCliente(CondicionesCliente c) {
 		plazo(c.plazoDias());
-		if (c.cupoCredito() != null && c.cupoCredito().compareTo(BigDecimal.ZERO) < 0) {
-			fallar("El cupo de crédito no puede ser negativo");
-		}
+		Numeros.ceroOMasOpcional(c.cupoCredito(), "El cupo de crédito no puede ser negativo");
 		if (!CONTROLES.contains(c.controlCredito())) {
 			fallar("El control de crédito no es válido");
 		}

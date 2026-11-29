@@ -16,6 +16,7 @@ import co.brangcol.inventario.repository.ExistenciaRepository;
 import co.brangcol.inventario.service.ExistenciaService;
 import co.brangcol.shared.error.NegocioException;
 import co.brangcol.shared.permiso.VerificadorPermisos;
+import co.brangcol.shared.numero.Numeros;
 
 @Service
 public class ExistenciaServiceImpl implements ExistenciaService {
@@ -53,9 +54,7 @@ public class ExistenciaServiceImpl implements ExistenciaService {
 	@Override
 	@Transactional
 	public void definirMinimo(String bodega, String item, BigDecimal minimo) {
-		if (minimo != null && minimo.compareTo(BigDecimal.ZERO) < 0) {
-			throw new NegocioException(HttpStatus.BAD_REQUEST, "El mínimo no puede ser negativo");
-		}
+		Numeros.ceroOMasOpcional(minimo, "El mínimo no puede ser negativo");
 		if (existenciaRepository.definirMinimo(bodega, item, minimo) == 0) {
 			throw new NegocioException(HttpStatus.CONFLICT,
 					"Registre primero el inventario inicial de este producto en la bodega");

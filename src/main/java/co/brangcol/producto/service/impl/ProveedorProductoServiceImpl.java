@@ -1,6 +1,5 @@
 package co.brangcol.producto.service.impl;
 
-import java.math.BigDecimal;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
@@ -13,6 +12,7 @@ import co.brangcol.producto.repository.ProveedorProductoRepository;
 import co.brangcol.producto.service.ProveedorProductoService;
 import co.brangcol.shared.error.NegocioException;
 import co.brangcol.shared.permiso.VerificadorPermisos;
+import co.brangcol.shared.numero.Numeros;
 
 @Service
 public class ProveedorProductoServiceImpl implements ProveedorProductoService {
@@ -40,9 +40,7 @@ public class ProveedorProductoServiceImpl implements ProveedorProductoService {
 		if (!proveedorProductoRepository.esProveedor(tercero)) {
 			throw new NegocioException(HttpStatus.BAD_REQUEST, "Ese tercero no está registrado como proveedor");
 		}
-		if (datos.ultimoCosto() != null && datos.ultimoCosto().compareTo(BigDecimal.ZERO) < 0) {
-			throw new NegocioException(HttpStatus.BAD_REQUEST, "El costo no puede ser negativo");
-		}
+		Numeros.ceroOMasOpcional(datos.ultimoCosto(), "El costo no puede ser negativo");
 		if (datos.codigoProveedor() != null && datos.codigoProveedor().length() > 40) {
 			throw new NegocioException(HttpStatus.BAD_REQUEST, "El código del proveedor es muy largo (máximo 40)");
 		}

@@ -16,6 +16,7 @@ import co.brangcol.producto.repository.RecetaRepository;
 import co.brangcol.producto.service.RecetaService;
 import co.brangcol.shared.error.NegocioException;
 import co.brangcol.shared.permiso.VerificadorPermisos;
+import co.brangcol.shared.numero.Numeros;
 
 @Service
 public class RecetaServiceImpl implements RecetaService {
@@ -23,8 +24,6 @@ public class RecetaServiceImpl implements RecetaService {
 	private static final Pattern CODIGO = Pattern.compile("^[A-Za-z0-9]{12,16}$");
 
 	private static final Pattern UNIDAD = Pattern.compile("^[A-Za-z0-9]{1,4}$");
-
-	private static final BigDecimal CIEN = BigDecimal.valueOf(100);
 
 	private final RecetaRepository recetaRepository;
 
@@ -62,13 +61,8 @@ public class RecetaServiceImpl implements RecetaService {
 			if (!vistos.add(c.item())) {
 				fallar("Un componente está repetido en la receta");
 			}
-			if (c.cantidad() == null || c.cantidad().compareTo(BigDecimal.ZERO) <= 0) {
-				fallar("La cantidad de cada componente debe ser mayor que cero");
-			}
-			BigDecimal merma = c.merma() == null ? BigDecimal.ZERO : c.merma();
-			if (merma.compareTo(BigDecimal.ZERO) < 0 || merma.compareTo(CIEN) > 0) {
-				fallar("La merma debe estar entre 0 y 100 %");
-			}
+			Numeros.mayorQueCero(c.cantidad(), "La cantidad de cada componente debe ser mayor que cero");
+			BigDecimal merma = c.merma() == null ? BigDecimal.ZERO : Numeros.porcentajeOpcional(c.merma(), "La merma debe estar entre 0 y 100 %");
 			if (json.length() > 1) {
 				json.append(',');
 			}

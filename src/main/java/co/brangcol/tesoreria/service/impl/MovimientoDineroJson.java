@@ -13,6 +13,7 @@ import co.brangcol.shared.error.NegocioException;
 import co.brangcol.tesoreria.model.NuevoGasto;
 import co.brangcol.tesoreria.model.NuevoIngreso;
 import co.brangcol.tesoreria.model.NuevoTraslado;
+import co.brangcol.shared.numero.Numeros;
 import tools.jackson.databind.json.JsonMapper;
 
 // Valida ingresos, gastos y traslados y los convierte al JSON de las funciones de tesoreria
@@ -68,9 +69,7 @@ public class MovimientoDineroJson {
 	}
 
 	private BigDecimal valor(BigDecimal valor) {
-		if (valor == null || valor.signum() <= 0) {
-			fallar("Escriba el valor");
-		}
+		Numeros.mayorQueCero(valor, "Escriba el valor");
 		return valor;
 	}
 

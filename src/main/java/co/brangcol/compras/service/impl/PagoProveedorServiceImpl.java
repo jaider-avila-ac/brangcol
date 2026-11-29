@@ -13,6 +13,7 @@ import co.brangcol.compras.repository.PagoProveedorRepository;
 import co.brangcol.compras.service.PagoProveedorService;
 import co.brangcol.shared.error.NegocioException;
 import co.brangcol.shared.permiso.VerificadorPermisos;
+import co.brangcol.shared.numero.Numeros;
 
 @Service
 public class PagoProveedorServiceImpl implements PagoProveedorService {
@@ -39,9 +40,7 @@ public class PagoProveedorServiceImpl implements PagoProveedorService {
 		codigo(pago.proveedor(), "Elija el proveedor");
 		codigo(pago.cuenta(), "Elija la caja o el banco de donde sale el dinero");
 		codigo(pago.medio(), "Elija el medio de pago");
-		if (pago.valor() == null || pago.valor().signum() <= 0) {
-			fallar("Escriba el valor del pago");
-		}
+		Numeros.mayorQueCero(pago.valor(), "Escriba el valor del pago");
 		String referencia = pago.referencia() == null || pago.referencia().isBlank() ? null : pago.referencia().trim();
 		if (referencia != null && referencia.length() > 60) {
 			fallar("La referencia es muy larga");

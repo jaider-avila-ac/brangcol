@@ -13,11 +13,10 @@ import co.brangcol.producto.dto.RecetaResponse;
 import co.brangcol.producto.model.ComponenteReceta;
 import co.brangcol.producto.model.Receta;
 import co.brangcol.shared.texto.Textos;
+import co.brangcol.shared.numero.Numeros;
 
 @Component
 public class RecetaMapper {
-
-	private static final BigDecimal CIEN = BigDecimal.valueOf(100);
 
 	public List<ComponenteReceta> aComponentes(RecetaRequest request) {
 		List<ComponenteReceta> componentes = new ArrayList<>();
@@ -41,11 +40,11 @@ public class RecetaMapper {
 		for (ComponenteReceta c : receta.componentes()) {
 			componentes.add(new ComponenteDto(c.item(), c.nombre(), c.unidadSimbolo(), c.cantidad(), c.merma(),
 					c.costoUnitario(), c.presentacion()));
-			BigDecimal factor = BigDecimal.ONE.add(c.merma().divide(CIEN, 6, RoundingMode.HALF_UP));
+			BigDecimal factor = BigDecimal.ONE.add(c.merma().divide(Numeros.CIEN, 6, RoundingMode.HALF_UP));
 			total = total.add(c.cantidad().multiply(factor).multiply(c.costoUnitario()));
 		}
 		return new RecetaResponse(receta.version(), receta.bloqueada(), componentes,
-				total.setScale(2, RoundingMode.HALF_UP));
+				Numeros.redondearDinero(total));
 	}
 
 }

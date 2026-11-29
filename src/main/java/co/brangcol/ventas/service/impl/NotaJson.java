@@ -12,6 +12,7 @@ import org.springframework.stereotype.Component;
 import co.brangcol.shared.error.NegocioException;
 import co.brangcol.ventas.model.NuevaLineaNota;
 import co.brangcol.ventas.model.NuevaNota;
+import co.brangcol.shared.numero.Numeros;
 import tools.jackson.databind.json.JsonMapper;
 
 // Valida la nota credito o debito y la convierte al JSON de ventas.registrar_nota
@@ -55,12 +56,8 @@ public class NotaJson {
 		for (NuevaLineaNota l : n.lineas()) {
 			Map<String, Object> linea = new LinkedHashMap<>();
 			if (l.facturaLinea() != null) {
-				if (l.cantidad() == null || l.cantidad().signum() <= 0) {
-					fallar("La cantidad de cada línea debe ser mayor que cero");
-				}
-				if (l.precio() != null && l.precio().signum() < 0) {
-					fallar("El valor no puede ser negativo");
-				}
+				Numeros.mayorQueCero(l.cantidad(), "La cantidad de cada línea debe ser mayor que cero");
+				Numeros.ceroOMasOpcional(l.precio(), "El valor no puede ser negativo");
 				linea.put("facturaLinea", l.facturaLinea());
 				linea.put("cantidad", l.cantidad());
 				linea.put("precio", l.precio());

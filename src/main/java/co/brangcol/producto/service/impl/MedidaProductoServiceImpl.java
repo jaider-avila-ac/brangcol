@@ -13,6 +13,7 @@ import co.brangcol.producto.model.MedidaProducto;
 import co.brangcol.producto.repository.MedidaProductoRepository;
 import co.brangcol.producto.service.MedidaProductoService;
 import co.brangcol.shared.error.NegocioException;
+import co.brangcol.shared.numero.Numeros;
 
 @Service
 public class MedidaProductoServiceImpl implements MedidaProductoService {
@@ -49,13 +50,9 @@ public class MedidaProductoServiceImpl implements MedidaProductoService {
 		BigDecimal valor = null;
 		List<BigDecimal> factoresPrecio = List.of();
 		if ("AREA".equals(m.formaCobro())) {
-			if (m.valorCm2() == null || m.valorCm2().signum() < 0) {
-				fallar("Escriba el valor del centímetro cuadrado");
-			}
+			Numeros.ceroOMas(m.valorCm2(), "Escriba el valor del centímetro cuadrado");
+			Numeros.mayorQueCeroOpcional(m.anchoFijo(), "El ancho fijo debe ser mayor que cero");
 			if (m.anchoFijo() != null) {
-				if (m.anchoFijo().signum() <= 0) {
-					fallar("El ancho fijo debe ser mayor que cero");
-				}
 				if (!"MTR".equals(medidaRepository.unidad(codigo))) {
 					fallar("Un material de ancho fijo se mide en metros de largo: cambie su unidad a metro");
 				}

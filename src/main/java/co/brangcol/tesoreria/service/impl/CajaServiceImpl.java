@@ -1,6 +1,5 @@
 package co.brangcol.tesoreria.service.impl;
 
-import java.math.BigDecimal;
 import java.util.List;
 import java.util.Set;
 
@@ -10,6 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import co.brangcol.parametro.service.BancoService;
 import co.brangcol.shared.error.NegocioException;
+import co.brangcol.shared.numero.Numeros;
 import co.brangcol.shared.permiso.VerificadorPermisos;
 import co.brangcol.tesoreria.model.Caja;
 import co.brangcol.tesoreria.model.DatosCaja;
@@ -86,8 +86,8 @@ public class CajaServiceImpl implements CajaService {
 				fallar("Elija si es de ahorros, corriente o billetera");
 			}
 		}
-		if ("CAJA_MENOR".equals(tipo) && (d.montoFondo() == null || d.montoFondo().compareTo(BigDecimal.ZERO) <= 0)) {
-			fallar("Escriba el monto del fondo de la caja menor");
+		if ("CAJA_MENOR".equals(tipo)) {
+			Numeros.mayorQueCero(d.montoFondo(), "Escriba el monto del fondo de la caja menor");
 		}
 	}
 

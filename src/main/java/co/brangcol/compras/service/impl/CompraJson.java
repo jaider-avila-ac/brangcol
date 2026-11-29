@@ -16,6 +16,7 @@ import co.brangcol.compras.model.NuevaCompra;
 import co.brangcol.compras.model.NuevaLineaCompra;
 import co.brangcol.compras.model.PrecioVenta;
 import co.brangcol.shared.error.NegocioException;
+import co.brangcol.shared.numero.Numeros;
 import tools.jackson.databind.json.JsonMapper;
 
 // Valida lo que llega del usuario y lo convierte al JSON que esperan las funciones de compras
@@ -52,10 +53,7 @@ public class CompraJson {
 		}
 		json.put("vencimiento", "CREDITO".equals(forma) && c.vencimiento() != null ? c.vencimiento().toString() : null);
 		json.put("observaciones", texto(c.observaciones(), 1000, "Las observaciones son muy largas"));
-		BigDecimal abono = c.abono() == null ? BigDecimal.ZERO : c.abono();
-		if (abono.signum() < 0) {
-			fallar("El abono no puede ser negativo");
-		}
+		BigDecimal abono = c.abono() == null ? BigDecimal.ZERO : Numeros.ceroOMas(c.abono(), "El abono no puede ser negativo");
 		boolean saleDinero = "CONTADO".equals(forma) || abono.signum() > 0;
 		if (saleDinero) {
 			json.put("cuenta", codigoObligatorio(c.cuenta(), "Elija la caja o el banco de donde sale el dinero"));
@@ -76,9 +74,7 @@ public class CompraJson {
 		}
 		List<Map<String, Object>> json = new ArrayList<>();
 		for (LineaDevolucion l : lineas) {
-			if (l.cantidad() == null || l.cantidad().signum() < 0) {
-				fallar("La cantidad a devolver no es válida");
-			}
+			Numeros.ceroOMas(l.cantidad(), "La cantidad a devolver no es válida");
 			if (l.cantidad().signum() == 0) {
 				continue;
 			}
@@ -99,9 +95,7 @@ public class CompraJson {
 		}
 		List<Map<String, Object>> json = new ArrayList<>();
 		for (AbonoCompra a : abonos) {
-			if (a.valor() == null || a.valor().signum() < 0) {
-				fallar("El valor abonado a una compra no es válido");
-			}
+			Numeros.ceroOMas(a.valor(), "El valor abonado a una compra no es válido");
 			if (a.valor().signum() == 0) {
 				continue;
 			}
@@ -124,12 +118,8 @@ public class CompraJson {
 		for (NuevaLineaCompra l : lineas) {
 			Map<String, Object> linea = new LinkedHashMap<>();
 			if (l.ordenLinea() != null) {
-				if (l.cantidad() == null || l.cantidad().signum() <= 0) {
-					fallar("La cantidad de cada producto debe ser mayor que cero");
-				}
-				if (l.costo() != null && l.costo().signum() < 0) {
-					fallar("El costo no puede ser negativo");
-				}
+				Numeros.mayorQueCero(l.cantidad(), "La cantidad de cada producto debe ser mayor que cero");
+				Numeros.ceroOMasOpcional(l.costo(), "El costo no puede ser negativo");
 				linea.put("ordenLinea", l.ordenLinea());
 				linea.put("cantidad", l.cantidad());
 				linea.put("costo", l.costo());
@@ -144,12 +134,8 @@ public class CompraJson {
 			}
 			if (esProducto) {
 				linea.put("item", codigoObligatorio(l.item(), "Uno de los productos no es válido"));
-				if (l.cantidad() == null || l.cantidad().signum() <= 0) {
-					fallar("La cantidad de cada producto debe ser mayor que cero");
-				}
-				if (l.costo() != null && l.costo().signum() < 0) {
-					fallar("El costo no puede ser negativo");
-				}
+				Numeros.mayorQueCero(l.cantidad(), "La cantidad de cada producto debe ser mayor que cero");
+				Numeros.ceroOMasOpcional(l.costo(), "El costo no puede ser negativo");
 				if (l.presentacion() != null && !l.presentacion().isBlank()) {
 					if (!UNIDAD.matcher(l.presentacion()).matches()) {
 						fallar("La presentación de un producto no es válida");
@@ -161,9 +147,7 @@ public class CompraJson {
 				linea.put("contenido", contenido(l));
 			} else {
 				linea.put("concepto", codigoObligatorio(l.concepto(), "Uno de los gastos no es válido"));
-				if (l.valor() == null || l.valor().signum() <= 0) {
-					fallar("Escriba el valor de cada gasto");
-				}
+				Numeros.mayorQueCero(l.valor(), "Escriba el valor de cada gasto");
 				linea.put("valor", l.valor());
 				linea.put("descripcion", texto(l.descripcion(), 500, "La descripción de un gasto es muy larga"));
 				linea.put("impuesto", codigoOpcional(l.impuesto(), "El impuesto de un gasto no es válido"));
@@ -179,9 +163,7 @@ public class CompraJson {
 			return json;
 		}
 		for (PrecioVenta p : precios) {
-			if (p.precio() == null || p.precio().signum() < 0) {
-				fallar("El precio de venta no puede ser negativo");
-			}
+			Numeros.ceroOMas(p.precio(), "El precio de venta no puede ser negativo");
 			Map<String, Object> precio = new LinkedHashMap<>();
 			precio.put("item", codigoObligatorio(p.item(), "Uno de los productos no es válido"));
 			precio.put("precio", p.precio());
@@ -232,9 +214,7 @@ public class CompraJson {
 
 	// Lo que trajo cada rollo o empaque cuando su presentacion no trae siempre lo mismo
 	private BigDecimal contenido(NuevaLineaCompra l) {
-		if (l.contenido() != null && l.contenido().signum() <= 0) {
-			fallar("Lo que trae cada uno debe ser mayor que cero");
-		}
+		Numeros.mayorQueCeroOpcional(l.contenido(), "Lo que trae cada uno debe ser mayor que cero");
 		return l.contenido();
 	}
 

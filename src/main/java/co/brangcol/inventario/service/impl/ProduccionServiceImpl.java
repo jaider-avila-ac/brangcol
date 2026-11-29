@@ -1,7 +1,5 @@
 package co.brangcol.inventario.service.impl;
 
-import java.math.BigDecimal;
-
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,6 +12,7 @@ import co.brangcol.inventario.service.ProduccionService;
 import co.brangcol.shared.error.NegocioException;
 import co.brangcol.shared.permiso.VerificadorPermisos;
 import co.brangcol.shared.texto.Textos;
+import co.brangcol.shared.numero.Numeros;
 
 @Service
 public class ProduccionServiceImpl implements ProduccionService {
@@ -33,9 +32,7 @@ public class ProduccionServiceImpl implements ProduccionService {
 		if (produccion.item() == null || produccion.bodega() == null) {
 			throw new NegocioException(HttpStatus.BAD_REQUEST, "Elija el producto y la bodega");
 		}
-		if (produccion.cantidad() == null || produccion.cantidad().compareTo(BigDecimal.ZERO) <= 0) {
-			throw new NegocioException(HttpStatus.BAD_REQUEST, "Escriba cuántas unidades produjo");
-		}
+		Numeros.mayorQueCero(produccion.cantidad(), "Escriba cuántas unidades produjo");
 		if (produccion.presentacion() != null && !produccion.presentacion().matches("^[A-Za-z0-9]{1,4}$")) {
 			throw new NegocioException(HttpStatus.BAD_REQUEST, "La presentación no es válida");
 		}
