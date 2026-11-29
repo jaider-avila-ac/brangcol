@@ -75,6 +75,10 @@ public class ValidadorItem {
 		if (d.precioVenta() == null || d.precioVenta().compareTo(BigDecimal.ZERO) < 0) {
 			fallar("El precio no puede ser negativo");
 		}
+		if (d.mermaPorcentaje() == null || d.mermaPorcentaje().compareTo(BigDecimal.ZERO) < 0
+				|| d.mermaPorcentaje().compareTo(new BigDecimal("50")) > 0) {
+			fallar("La merma debe estar entre 0 y 50 %");
+		}
 		validarCodigosBarras(d);
 		validarUnidades(d);
 	}

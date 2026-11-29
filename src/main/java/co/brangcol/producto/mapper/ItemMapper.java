@@ -50,7 +50,8 @@ public class ItemMapper {
 				Textos.vacioANulo(r.descripcion()), Textos.vacioANulo(r.categoria()), Textos.vacioANulo(r.marca()),
 				r.unidad(), Boolean.TRUE.equals(r.permiteFraccion()), Textos.vacioANulo(r.impuesto()),
 				r.precioVenta() == null ? BigDecimal.ZERO : r.precioVenta(), !Boolean.FALSE.equals(r.seVende()),
-				!Boolean.FALSE.equals(r.seCompra()), !Boolean.FALSE.equals(r.manejaInventario()), codigos, unidades);
+				!Boolean.FALSE.equals(r.seCompra()), !Boolean.FALSE.equals(r.manejaInventario()),
+				r.mermaPorcentaje() == null ? BigDecimal.ZERO : r.mermaPorcentaje(), codigos, unidades);
 	}
 
 	public ItemResponse aRespuesta(Item i) {
@@ -66,7 +67,7 @@ public class ItemMapper {
 		return new ItemResponse(i.codigo(), i.sku(), i.nombre(), i.descripcion(), i.tipo(), i.seVende(), i.seCompra(),
 				i.manejaInventario(), categoria, marca, i.unidad(), i.unidadSimbolo(), i.permiteFraccion(),
 				i.impuesto(), i.tarifaImpuesto(), i.precioVenta(), i.costoPromedio(), i.ultimoCosto(), i.activo(),
-				i.codigosBarras(), unidades, i.formaCobro());
+				i.mermaPorcentaje(), i.codigosBarras(), unidades, i.formaCobro());
 	}
 
 }

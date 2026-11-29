@@ -29,23 +29,23 @@ public class ItemRepository {
 	public String crear(DatosItem d) {
 		return jdbc.queryForObject("""
 				insert into producto.item (tipo, sku, nombre, descripcion, categoria_id, marca_id, unidad_base_id,
-				    permite_fraccion, impuesto_id, precio_venta, se_vende, se_compra, maneja_inventario)
-				values (?, ?, ?, ?, %s, ?, ?, ?, ?)
+				    permite_fraccion, impuesto_id, precio_venta, se_vende, se_compra, maneja_inventario, merma_porcentaje)
+				values (?, ?, ?, ?, %s, ?, ?, ?, ?, ?)
 				returning codigo
 				""".formatted(REFERENCIAS), String.class, d.tipo(), d.sku(), d.nombre(), d.descripcion(), d.categoria(),
 				d.marca(), d.unidad(), d.permiteFraccion(), d.impuesto(), d.precioVenta(), d.seVende(), d.seCompra(),
-				d.manejaInventario());
+				d.manejaInventario(), d.mermaPorcentaje());
 	}
 
 	public int actualizar(String codigo, DatosItem d) {
 		return jdbc.update("""
 				update producto.item
 				set (tipo, sku, nombre, descripcion, categoria_id, marca_id, unidad_base_id, permite_fraccion, impuesto_id,
-				     precio_venta, se_vende, se_compra, maneja_inventario) = (?, ?, ?, ?, %s, ?, ?, ?, ?)
+				     precio_venta, se_vende, se_compra, maneja_inventario, merma_porcentaje) = (?, ?, ?, ?, %s, ?, ?, ?, ?, ?)
 				where codigo = ?
 				""".formatted(REFERENCIAS), d.tipo(), d.sku(), d.nombre(), d.descripcion(), d.categoria(), d.marca(),
 				d.unidad(), d.permiteFraccion(), d.impuesto(), d.precioVenta(), d.seVende(), d.seCompra(),
-				d.manejaInventario(), codigo);
+				d.manejaInventario(), d.mermaPorcentaje(), codigo);
 	}
 
 	public int cambiarEstado(String codigo, boolean activo) {
@@ -57,7 +57,8 @@ public class ItemRepository {
 				select i.codigo, i.sku, i.nombre, i.descripcion, i.tipo, i.se_vende, i.se_compra, i.maneja_inventario,
 				       c.codigo as categoria, c.nombre as categoria_nombre, m.codigo as marca, m.nombre as marca_nombre,
 				       u.codigo_dian as unidad, u.simbolo as unidad_simbolo, i.permite_fraccion, imp.codigo as impuesto,
-				       imp.tarifa, i.precio_venta, i.costo_promedio, i.ultimo_costo, i.activo, i.forma_cobro
+				       imp.tarifa, i.precio_venta, i.costo_promedio, i.ultimo_costo, i.activo, i.merma_porcentaje,
+				       i.forma_cobro
 				from producto.item i
 				join parametro.unidad_medida u on u.id = i.unidad_base_id
 				left join producto.categoria c on c.empresa_id = i.empresa_id and c.id = i.categoria_id
@@ -92,7 +93,8 @@ public class ItemRepository {
 					rs.getString("unidad"), rs.getString("unidad_simbolo"), rs.getBoolean("permite_fraccion"),
 					rs.getString("impuesto"), rs.getBigDecimal("tarifa"), rs.getBigDecimal("precio_venta"),
 					rs.getBigDecimal("costo_promedio"), rs.getBigDecimal("ultimo_costo"), rs.getBoolean("activo"),
-					new ArrayList<>(), new ArrayList<>(), rs.getString("forma_cobro"));
+					rs.getBigDecimal("merma_porcentaje"), new ArrayList<>(), new ArrayList<>(),
+					rs.getString("forma_cobro"));
 		}
 
 	}
