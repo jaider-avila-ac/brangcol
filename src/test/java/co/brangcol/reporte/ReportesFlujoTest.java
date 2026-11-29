@@ -77,6 +77,13 @@ class ReportesFlujoTest extends PruebaIntegracion {
 			.andExpect(jsonPath("$.totales.numero").value("Total"));
 		mvc.perform(get("/api/v1/reportes/finanzas").cookie(admin))
 			.andExpect(jsonPath("$.filas[0].valor").value(250000.0));
+		// Productos vendidos: precio promedio y margen sin sumarse en los totales
+		mvc.perform(get("/api/v1/reportes/productos-mas-vendidos").cookie(admin))
+			.andExpect(jsonPath("$.filas[0].precio_promedio").value(250000.0))
+			.andExpect(jsonPath("$.filas[0].margen").value(100.0))
+			.andExpect(jsonPath("$.totales.utilidad").value(250000.0))
+			.andExpect(jsonPath("$.totales.precio_promedio").doesNotExist())
+			.andExpect(jsonPath("$.totales.margen").doesNotExist());
 		mvc.perform(get("/api/v1/reportes/no-existe").cookie(admin)).andExpect(status().isNotFound());
 		mvc.perform(get("/api/v1/reportes/ventas?desde=2026-12-01&hasta=2026-01-01").cookie(admin))
 			.andExpect(status().isBadRequest());
@@ -84,6 +91,13 @@ class ReportesFlujoTest extends PruebaIntegracion {
 		byte[] excel = mvc.perform(get("/api/v1/reportes/ventas-por-vendedor/excel").cookie(admin))
 			.andExpect(status().isOk())
 			.andReturn().getResponse().getContentAsByteArray();
+		byte[] productos = mvc.perform(get("/api/v1/reportes/productos-mas-vendidos/excel").cookie(admin))
+			.andExpect(status().isOk())
+			.andReturn().getResponse().getContentAsByteArray();
+		try (XSSFWorkbook libro = new XSSFWorkbook(new ByteArrayInputStream(productos))) {
+			assertEquals("Margen", libro.getSheetAt(0).getRow(3).getCell(8).getStringCellValue());
+			assertEquals(100.0, libro.getSheetAt(0).getRow(4).getCell(8).getNumericCellValue());
+		}
 		try (XSSFWorkbook libro = new XSSFWorkbook(new ByteArrayInputStream(excel))) {
 			assertEquals("Ventas por vendedor", libro.getSheetAt(0).getRow(0).getCell(0).getStringCellValue());
 			assertEquals(250000.0, libro.getSheetAt(0).getRow(4).getCell(2).getNumericCellValue());

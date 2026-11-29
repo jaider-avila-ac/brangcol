@@ -33,7 +33,7 @@ public class ReporteRepository {
 		for (Columna c : columnas) {
 			switch (c.tipo()) {
 				case "FECHA" -> fila.put(c.clave(), rs.getObject(c.clave(), LocalDate.class));
-				case "DINERO", "CANTIDAD" -> fila.put(c.clave(), rs.getBigDecimal(c.clave()));
+				case "DINERO", "CANTIDAD", "PRECIO", "PORCENTAJE" -> fila.put(c.clave(), rs.getBigDecimal(c.clave()));
 				case "ENTERO" -> fila.put(c.clave(), rs.getLong(c.clave()));
 				default -> fila.put(c.clave(), rs.getString(c.clave()));
 			}

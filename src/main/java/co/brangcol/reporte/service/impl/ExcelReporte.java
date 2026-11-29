@@ -33,6 +33,8 @@ public class ExcelReporte {
 			dinero.setDataFormat(libro.createDataFormat().getFormat("#,##0"));
 			CellStyle cantidad = libro.createCellStyle();
 			cantidad.setDataFormat(libro.createDataFormat().getFormat("#,##0.####"));
+			CellStyle porcentaje = libro.createCellStyle();
+			porcentaje.setDataFormat(libro.createDataFormat().getFormat("0.0\"%\""));
 			CellStyle fecha = libro.createCellStyle();
 			fecha.setDataFormat(libro.createDataFormat().getFormat("dd/mm/yyyy"));
 			CellStyle total = estiloNegrita(libro, false);
@@ -56,8 +58,7 @@ public class ExcelReporte {
 				for (int i = 0; i < columnas.size(); i++) {
 					Columna c = columnas.get(i);
 					Object valor = fila.get(c.clave());
-					escribirCelda(row.createCell(i), valor, "CANTIDAD".equals(c.tipo()) ? cantidad
-							: "FECHA".equals(c.tipo()) ? fecha : "DINERO".equals(c.tipo()) ? dinero : null);
+					escribirCelda(row.createCell(i), valor, estilo(c.tipo(), dinero, cantidad, porcentaje, fecha));
 				}
 			}
 			if (tabla.totales() != null) {
@@ -78,6 +79,16 @@ public class ExcelReporte {
 		catch (IOException ex) {
 			throw new IllegalStateException("No se pudo crear el archivo de Excel", ex);
 		}
+	}
+
+	private CellStyle estilo(String tipo, CellStyle dinero, CellStyle cantidad, CellStyle porcentaje, CellStyle fecha) {
+		return switch (tipo) {
+			case "DINERO", "PRECIO" -> dinero;
+			case "CANTIDAD" -> cantidad;
+			case "PORCENTAJE" -> porcentaje;
+			case "FECHA" -> fecha;
+			default -> null;
+		};
 	}
 
 	private void escribirCelda(Cell celda, Object valor, CellStyle estilo) {

@@ -22,6 +22,11 @@ public class CatalogoReportes {
 
 	private static final String FECHA = "FECHA";
 
+	// Valores de dinero o porcentaje que no se suman en la fila de totales (un promedio, un margen)
+	private static final String PRECIO = "PRECIO";
+
+	private static final String PORCENTAJE = "PORCENTAJE";
+
 	private final List<DefinicionReporte> reportes = new ArrayList<>();
 
 	public CatalogoReportes() {
@@ -68,14 +73,17 @@ public class CatalogoReportes {
 						new Columna("total", "Vendido", DINERO), new Columna("promedio", "Venta promedio", DINERO),
 						new Columna("cotizaciones", "Cotizaciones", ENTERO), new Columna("cotizado", "Cotizado", DINERO))));
 		reportes.add(new DefinicionReporte("productos-mas-vendidos", "Productos más vendidos",
-				"Cantidad, ventas sin IVA, costo y utilidad de cada producto", "Ventas", true, true, """
+				"Cantidad, precio promedio, ventas sin IVA, costo, utilidad, margen y lo que queda; de mayor a menor utilidad y sin lo devuelto",
+				"Ventas", true, true, """
 						select producto, unidad, cantidad, case when gastado is null then '' else trim_scale(round(gastado, 2)) || ' ' || unidad_gastado end as gastado,
-						       ventas, costo, utilidad
+						       precio_promedio, ventas, costo, utilidad, margen, disponible
 						from reportes.productos_mas_vendidos(?, ?)
+						order by utilidad desc, ventas desc
 						""", List.of(new Columna("producto", "Producto o servicio", TEXTO), new Columna("unidad", "Unidad", TEXTO),
 						new Columna("cantidad", "Cantidad", CANTIDAD), new Columna("gastado", "Material gastado", TEXTO),
-						new Columna("ventas", "Ventas sin IVA", DINERO),
-						new Columna("costo", "Costo", DINERO), new Columna("utilidad", "Utilidad", DINERO))));
+						new Columna("precio_promedio", "Precio promedio", PRECIO), new Columna("ventas", "Ventas sin IVA", DINERO),
+						new Columna("costo", "Costo", DINERO), new Columna("utilidad", "Utilidad", DINERO),
+						new Columna("margen", "Margen", PORCENTAJE), new Columna("disponible", "Disponible hoy", CANTIDAD))));
 		reportes.add(new DefinicionReporte("cartera", "Cartera por edades", "Lo que debe cada cliente según los días de vencida",
 				"Ventas", false, true, """
 						select e.cliente, coalesce(e.vigente, 0) as vigente, coalesce(e.dias_1_30, 0) as d1, coalesce(e.dias_31_60, 0) as d2,
