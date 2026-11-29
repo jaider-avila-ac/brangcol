@@ -201,7 +201,7 @@ Sin proveedor, la compra de contado queda a nombre de "Proveedores varios" (se c
 | PUT | `/cotizaciones/{codigo}` | Corrige una cotizacion emitida mientras no se haya facturado; la version anterior queda guardada |
 | POST | `/cotizaciones/{codigo}/anular` | Anula la cotizacion (`{motivo}`) |
 
-Cada linea de producto acepta tambien `ancho` y `alto` en cm (productos por medida), `acabado` y `materiales` (`item`, `cantidad`, `en`: `CM`, `MM`, `M`, `G`, `KG`, `ML`, `L`, `CM2`, `M2`): el material usado sale del inventario al emitir, suma al costo y no sale impreso. Ventas y cotizaciones aceptan `autorizacion` cuando el precio la necesita.
+Cada linea de producto acepta tambien `ancho` y `alto` en cm (productos por medida), `acabado` y `materiales` (`item`, `cantidad`, `en`: `CM`, `MM`, `M`, `G`, `KG`, `ML`, `L`, `CM2`, `M2`): el material usado sale del inventario al emitir, suma al costo y no sale impreso.
 
 ### Productos por medida, acabados y multiplicadores
 
@@ -222,7 +222,7 @@ Una por cliente. Los trabajos viven en una factura en borrador y descuentan el m
 | GET | `/ventas/cuentas?estado=&texto=` | Cuentas (`ABIERTA`, `FACTURADA`, `ANULADA`) con total, pagado y lo que falta |
 | POST | `/ventas/cuentas` | Abre la cuenta del cliente (`{cliente}`); si ya tiene una abierta devuelve esa |
 | GET | `/ventas/cuentas/{codigo}` | Cuenta con sus trabajos (fecha y linea) y sus pagos, cada uno con el saldo antes y despues |
-| POST | `/ventas/cuentas/{codigo}/trabajos` | Agrega trabajos (`{lineas, autorizacion}`) |
+| POST | `/ventas/cuentas/{codigo}/trabajos` | Agrega trabajos (`{lineas}`) |
 | DELETE | `/ventas/cuentas/{codigo}/trabajos/{orden}` | Quita un trabajo; el material vuelve |
 | POST | `/ventas/cuentas/{codigo}/abonos` | Registra un pago (`{medios}`) |
 | POST | `/ventas/cuentas/{codigo}/facturar` | Pasa a factura (`{vencimiento}` opcional) |
@@ -230,12 +230,11 @@ Una por cliente. Los trabajos viven en una factura en borrador y descuentan el m
 
 ### Precios
 
-El precio del producto es de referencia y se ajusta en cada linea. Venderlo por debajo del costo o con mas rebaja que `rebajaMaxima` (Empresa → Configuracion) exige `ventas:precio:autorizar`; el costo y la ganancia se ven con `ventas:costo:ver`.
+El precio del producto es de referencia y se ajusta en cada linea. Venderlo por debajo del costo o con mas rebaja que `rebajaMaxima` (Empresa → Configuracion) exige `ventas:precio:autorizar`; sin ese permiso no se guarda; el costo y la ganancia se ven con `ventas:costo:ver`.
 
 | Metodo | Ruta | Uso |
 |---|---|---|
-| GET | `/ventas/reglas-precio` | Rebaja maxima y si quien vende ve costos o autoriza |
-| POST | `/ventas/autorizaciones` | Quien puede autorizar escribe `correo` y `contrasena` en la pantalla de quien vende (se valida como un inicio de sesion, con bloqueo por intentos). Devuelve una `autorizacion` de un solo uso que vence en 15 minutos |
+| GET | `/ventas/reglas-precio` | Rebaja maxima y si quien vende ve costos o puede vender por debajo |
 
 Numeraciones (`/api/v1/empresa/numeraciones`): `GET` lista prefijo, numero siguiente, digitos (minimo 4) y como saldra; `PUT /{codigo}` los cambia (con el mismo prefijo el numero solo avanza; las de resolucion DIAN no se cambian).
 

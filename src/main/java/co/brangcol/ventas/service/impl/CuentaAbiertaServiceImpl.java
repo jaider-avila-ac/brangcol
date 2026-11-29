@@ -24,7 +24,6 @@ import co.brangcol.ventas.model.TrabajoCuenta;
 import co.brangcol.ventas.repository.CuentaAbiertaRepository;
 import co.brangcol.ventas.repository.CuentaConsultaRepository;
 import co.brangcol.ventas.repository.VentaConsultaRepository;
-import co.brangcol.ventas.service.AutorizacionService;
 import co.brangcol.ventas.service.CuentaAbiertaService;
 
 // Cuenta abierta: reusa las lineas de venta para los trabajos y los recibos de cartera para los abonos
@@ -47,17 +46,13 @@ public class CuentaAbiertaServiceImpl implements CuentaAbiertaService {
 
 	private final ReciboJson reciboJson;
 
-	private final AutorizacionService autorizacionService;
-
 	public CuentaAbiertaServiceImpl(CuentaAbiertaRepository cuentaRepository, CuentaConsultaRepository consultaRepository,
-			VentaConsultaRepository ventaConsultaRepository, VentaJson ventaJson, ReciboJson reciboJson,
-			AutorizacionService autorizacionService) {
+			VentaConsultaRepository ventaConsultaRepository, VentaJson ventaJson, ReciboJson reciboJson) {
 		this.cuentaRepository = cuentaRepository;
 		this.consultaRepository = consultaRepository;
 		this.ventaConsultaRepository = ventaConsultaRepository;
 		this.ventaJson = ventaJson;
 		this.reciboJson = reciboJson;
-		this.autorizacionService = autorizacionService;
 	}
 
 	@Override
@@ -102,11 +97,10 @@ public class CuentaAbiertaServiceImpl implements CuentaAbiertaService {
 
 	@Override
 	@Transactional
-	public CuentaAbierta agregarTrabajos(String codigo, List<NuevaLinea> lineas, String autorizacion) {
+	public CuentaAbierta agregarTrabajos(String codigo, List<NuevaLinea> lineas) {
 		if (lineas != null && lineas.size() > MAXIMO_TRABAJOS) {
 			fallar("Agregue hasta " + MAXIMO_TRABAJOS + " trabajos a la vez");
 		}
-		autorizacionService.usar(autorizacion);
 		cuentaRepository.agregarTrabajo(codigo, ventaJson.lineasJson(lineas));
 		return obtener(codigo);
 	}

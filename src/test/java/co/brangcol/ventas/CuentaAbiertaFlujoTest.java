@@ -109,16 +109,6 @@ class CuentaAbiertaFlujoTest extends PruebaIntegracion {
 			.andExpect(jsonPath("$.filas[10].valor").value(2500.0));
 		mvc.perform(get("/api/v1/reportes/tablero").cookie(admin)).andExpect(jsonPath("$.desperdicioMes").value(2500.0));
 
-		// Autorizacion de precio en el momento: sirve una sola vez
-		String autorizacion = leer(mvc.perform(json(post("/api/v1/ventas/autorizaciones").cookie(admin),
-				"{\"correo\":\"" + correo + "\",\"contrasena\":\"" + DatosPrueba.CLAVE + "\"}")).andExpect(status().isOk()), "$.codigo");
-		String conAutorizacion = """
-				{"cliente":"%s","formaPago":"CREDITO","autorizacion":"%s","lineas":[{"descripcion":"Aviso","cantidad":1,"precio":1000}]}
-				""".formatted(cliente, autorizacion);
-		mvc.perform(json(post("/api/v1/ventas").cookie(admin), conAutorizacion)).andExpect(status().isCreated());
-		mvc.perform(json(post("/api/v1/ventas").cookie(admin), conAutorizacion)).andExpect(status().isForbidden());
-		mvc.perform(json(post("/api/v1/ventas/autorizaciones").cookie(admin), "{\"correo\":\"" + correo + "\",\"contrasena\":\"mala\"}"))
-			.andExpect(status().isForbidden());
 		mvc.perform(get("/api/v1/reportes/desperdicio").cookie(admin))
 			.andExpect(jsonPath("$.filas[0].total").value(2500.0));
 	}

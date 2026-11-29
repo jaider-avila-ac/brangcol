@@ -60,7 +60,7 @@ public class CuentaAbiertaController {
 
 	@PostMapping("/{codigo}/trabajos")
 	public CuentaResponse agregarTrabajos(@PathVariable String codigo, @RequestBody TrabajosRequest request) {
-		return cuentaMapper.aRespuesta(cuentaService.agregarTrabajos(codigo, ventaMapper.aLineas(request.lineas()), request.autorizacion()));
+		return cuentaMapper.aRespuesta(cuentaService.agregarTrabajos(codigo, ventaMapper.aLineas(request.lineas())));
 	}
 
 	@DeleteMapping("/{codigo}/trabajos/{orden}")

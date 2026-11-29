@@ -44,7 +44,7 @@ public class VentaMapper {
 			}
 		}
 		return new NuevaVenta(r.cliente(), r.clase(), r.formaPago(), r.vencimiento(), r.bodega(), r.vendedor(),
-				r.cotizacion(), r.observaciones(), aLineas(r.lineas()), pagos, r.autorizacion());
+				r.cotizacion(), r.observaciones(), aLineas(r.lineas()), pagos);
 	}
 
 	public List<NuevaLinea> aLineas(List<LineaRequest> lineas) {
