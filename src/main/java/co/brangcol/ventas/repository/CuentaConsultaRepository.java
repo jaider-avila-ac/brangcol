@@ -15,13 +15,15 @@ import co.brangcol.ventas.model.CuentaEncabezado;
 import co.brangcol.ventas.model.CuentaResumen;
 
 @Repository
+// Abierta: lo pagado son sus pagos; ya facturada: lo que diga la factura (incluye pagos hechos despues)
 public class CuentaConsultaRepository {
 
 	private static final String RESUMEN = """
 			select c.codigo, c.numero, c.fecha, t.codigo as cliente_codigo, t.nombre_completo as cliente, c.estado,
 			       (select count(*) from ventas.factura_linea l where l.empresa_id = c.empresa_id and l.factura_id = c.factura_id) as trabajos,
-			       coalesce(f.total, 0) as total, ventas.abonado_cuenta(c.id) as abonado,
-			       greatest(coalesce(f.total, 0) - ventas.abonado_cuenta(c.id), 0) as falta,
+			       coalesce(f.total, 0) as total,
+			       case when f.estado = 'EMITIDA' then f.total - f.saldo else ventas.abonado_cuenta(c.id) end as abonado,
+			       case when f.estado = 'EMITIDA' then f.saldo else greatest(coalesce(f.total, 0) - ventas.abonado_cuenta(c.id), 0) end as falta,
 			       case when f.estado <> 'BORRADOR' then f.codigo end as factura,
 			       f.numero_completo as factura_numero, f.codigo as factura_borrador,
 			       td.abreviatura || ' ' || t.numero_documento || coalesce('-' || t.dv, '') as cliente_documento,
