@@ -201,6 +201,44 @@ Sin proveedor, la compra de contado queda a nombre de "Proveedores varios" (se c
 | PUT | `/cotizaciones/{codigo}` | Corrige una cotizacion emitida mientras no se haya facturado; la version anterior queda guardada |
 | POST | `/cotizaciones/{codigo}/anular` | Anula la cotizacion (`{motivo}`) |
 
+Cada linea de producto acepta tambien `ancho` y `alto` en cm (productos por medida), `acabado` y `materiales` (`item`, `cantidad`, `en`: `CM`, `MM`, `M`, `G`, `KG`, `ML`, `L`, `CM2`, `M2`): el material usado sale del inventario al emitir, suma al costo y no sale impreso. Ventas y cotizaciones aceptan `autorizacion` cuando el precio la necesita.
+
+### Productos por medida, acabados y multiplicadores
+
+| Metodo | Ruta | Uso |
+|---|---|---|
+| GET, PUT | `/productos/{codigo}/medida` | Como se cobra: `formaCobro` (`UNIDAD`, `AREA` por cm² o `MEDIDA_FIJA`), `anchoRollo` en cm (inventario en metros; se cobra siempre el ancho completo del rollo), `valorCm2`, `usaMultiplicadores` y `medidasFijas` (`ancho`, `alto`, `precio`). Devuelve `costoUnidad` a quien puede ver costos |
+| POST | `/productos/medida/calcular` | Calculadora: `item`, `ancho`, `alto`, `acabado`, `valorCm2` → medidas cobradas, base, precios con cada multiplicador, consumo y `costo` (solo a quien puede ver costos) |
+| GET, PUT | `/productos/medida/multiplicadores` | Multiplicadores de la empresa (`{multiplicadores: [2, 3, 4]}`) |
+| GET, POST | `/productos/acabados` | Acabados con su `valorCm2` y el `material` que gastan de la misma medida |
+| PUT | `/productos/acabados/{codigo}` | Cambia un acabado |
+
+### Cuentas abiertas (`/api/v1/ventas/cuentas`)
+
+Una por cliente. Los trabajos viven en una factura en borrador y descuentan el material al agregarse; los pagos son recibos de anticipo; al facturar se emite esa misma factura con los pagos aplicados.
+
+| Metodo | Ruta | Uso |
+|---|---|---|
+| GET | `/ventas/cuentas?estado=&texto=` | Cuentas (`ABIERTA`, `FACTURADA`, `ANULADA`) con total, pagado y lo que falta |
+| POST | `/ventas/cuentas` | Abre la cuenta del cliente (`{cliente}`); si ya tiene una abierta devuelve esa |
+| GET | `/ventas/cuentas/{codigo}` | Cuenta con sus trabajos (fecha y linea) y sus pagos, cada uno con el saldo antes y despues |
+| POST | `/ventas/cuentas/{codigo}/trabajos` | Agrega trabajos (`{lineas, autorizacion}`) |
+| DELETE | `/ventas/cuentas/{codigo}/trabajos/{orden}` | Quita un trabajo; el material vuelve |
+| POST | `/ventas/cuentas/{codigo}/abonos` | Registra un pago (`{medios}`) |
+| POST | `/ventas/cuentas/{codigo}/facturar` | Pasa a factura (`{vencimiento}` opcional) |
+| POST | `/ventas/cuentas/{codigo}/anular` | Anula: el material vuelve y los pagos quedan a favor del cliente |
+
+### Precios
+
+El precio del producto es de referencia y se ajusta en cada linea. Venderlo por debajo del costo o con mas rebaja que `rebajaMaxima` (Empresa → Configuracion) exige `ventas:precio:autorizar`; el costo y la ganancia se ven con `ventas:costo:ver`.
+
+| Metodo | Ruta | Uso |
+|---|---|---|
+| GET | `/ventas/reglas-precio` | Rebaja maxima y si quien vende ve costos o autoriza |
+| POST | `/ventas/autorizaciones` | Quien puede autorizar escribe `correo` y `contrasena` en la pantalla de quien vende (se valida como un inicio de sesion, con bloqueo por intentos). Devuelve una `autorizacion` de un solo uso que vence en 15 minutos |
+
+Numeraciones (`/api/v1/empresa/numeraciones`): `GET` lista prefijo, numero siguiente, digitos (minimo 4) y como saldra; `PUT /{codigo}` los cambia (con el mismo prefijo el numero solo avanza; las de resolucion DIAN no se cambian).
+
 Documentos impresos (`/api/v1/empresa/documentos`): `GET` devuelve lo que necesita un documento (datos de la empresa, logo, membrete, diseno `CLASICO`, `FRANJA` o `LINEA`, mensaje al pie y tamano de impresion); `PUT` lo cambia; `POST` o `DELETE` en `/membrete/encabezado` y `/membrete/pie` suben o quitan las imagenes del membrete.
 
 Notificaciones (`/api/v1/notificaciones`): `GET` trae las ultimas 20 y cuantas faltan por leer; `POST /leidas` las marca. Cada venta o cotizacion avisa a quienes ven las ventas de todos.
@@ -214,7 +252,7 @@ Notificaciones (`/api/v1/notificaciones`): `GET` trae las ultimas 20 y cuantas f
 | POST | `/cartera/clientes/{codigo}/saldo-favor/usar` | Usa el saldo a favor en una factura (`{factura, valor}`) |
 | POST | `/cartera/clientes/{codigo}/saldo-favor/devolver` | Devuelve el saldo a favor por un comprobante de egreso (`{valor, cuenta, medio}`) |
 | GET, POST | `/cartera/recibos` | Recibos de caja y anticipos. Al registrar: `cliente`, `anticipo`, `medios` (`medio`, `valor`, `cuenta`, `referencia`) y `facturas` (`factura`, `valor`); sin facturas se aplica a las mas antiguas y lo que sobre queda a favor |
-| GET | `/cartera/recibos/{codigo}` | Recibo con sus medios y las facturas que pago |
+| GET | `/cartera/recibos/{codigo}` | Recibo con sus medios y las facturas que pago; cada factura (y el pago de una cuenta abierta) trae `saldoAntes` y `saldoDespues` guardados al registrarlo: con saldo fue un abono, en cero fue el pago total |
 | POST | `/cartera/recibos/{codigo}/anular` | Anula el recibo: las facturas vuelven a deber y el dinero sale de la caja o banco |
 | POST | `/ventas/{codigo}/notas` | Nota credito o debito (`tipo`, `concepto`, `motivo`, `devuelveInventario`, `lineas` de la factura o con valor libre) |
 
@@ -229,15 +267,17 @@ Al consultar las notificaciones se revisan las facturas que llevan mas de 30 dia
 | POST | `/tesoreria/ingresos` | Otro ingreso (no ventas ni abonos): `concepto`, `valor`, `cuenta`, `medio`, `tercero`, `descripcion`, `fecha` |
 | POST | `/tesoreria/traslados` | Traslado entre cajas y bancos (`origen`, `destino`, `valor`, `medio`); no es ingreso ni gasto |
 | POST | `/tesoreria/movimientos/{tipo}/{codigo}/anular` | Anula el movimiento (`{motivo}`) y reversa el dinero |
+
+Desperdicio (`/api/v1/inventario/desperdicios`): `GET ?desde=&hasta=` lista; `POST` registra (`item`, `cantidad`, `en`, `fecha` opcional, `motivo`) y sale del inventario a su costo como perdida por desperdicio, sin trabajo ni cliente; `POST /{codigo}/anular` devuelve el material.
 | GET | `/tesoreria/flujo?desde=&hasta=` | Saldo al empezar y al terminar, entradas y salidas por concepto sin traslados, y facturado, cobrado y por cobrar del periodo |
 
 ## Reportes y tablero (`/api/v1/reportes`)
 
 | Metodo | Ruta | Uso |
 |---|---|---|
-| GET | `/reportes/tablero` | Tablero de inicio: vendido hoy, facturado, cobrado y gastos del mes, estado de hoy (dinero, nos deben, debemos, inventario), ventas por semana, ventas frente a compras y gastos por mes, gastos por categoria y mas vendidos |
+| GET | `/reportes/tablero` | Tablero de inicio: vendido hoy, facturado, cobrado, gastos y perdida por desperdicio del mes, estado de hoy (dinero, nos deben, debemos, inventario), ventas por semana, ventas frente a compras y gastos por mes, gastos por categoria y mas vendidos |
 | GET | `/reportes` | Informes disponibles |
-| GET | `/reportes/{nombre}?desde=&hasta=` | Informe con columnas, filas y totales: `finanzas`, `flujo-caja`, `gastos-por-concepto`, `ventas`, `ventas-por-vendedor`, `productos-mas-vendidos`, `cartera`, `compras-por-proveedor`, `inventario` |
+| GET | `/reportes/{nombre}?desde=&hasta=` | Informe con columnas, filas y totales: `finanzas`, `flujo-caja`, `gastos-por-concepto`, `ventas`, `ventas-por-vendedor`, `productos-mas-vendidos` (piezas y material gastado en productos por medida; servicios libres con el costo de su material), `cartera`, `trabajos-por-facturar`, `compras-por-proveedor`, `inventario`, `desperdicio`; `finanzas` incluye la perdida por desperdicio del periodo |
 | GET | `/reportes/{nombre}/excel?desde=&hasta=` | El mismo informe en Excel (.xlsx) |
 
 Sin fechas, los informes toman el mes actual; el periodo maximo es un año. El PDF se genera desde el navegador con la pagina de impresion del front.
