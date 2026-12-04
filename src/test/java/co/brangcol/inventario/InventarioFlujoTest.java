@@ -250,7 +250,7 @@ class InventarioFlujoTest extends PruebaIntegracion {
 				{"item":"%s","cantidad":1,"causa":"OTRA"}
 				""".formatted(tela)))
 			.andExpect(status().isBadRequest())
-			.andExpect(jsonPath("$.message").value("El tipo de pérdida no es válido"));
+			.andExpect(jsonPath("$.message").value("El tipo no es válido"));
 	}
 
 	private String producto(String cuerpo) throws Exception {

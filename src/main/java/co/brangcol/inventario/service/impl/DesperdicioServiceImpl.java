@@ -26,7 +26,7 @@ public class DesperdicioServiceImpl implements DesperdicioService {
 
 	private static final Pattern UNIDAD = Pattern.compile("^[A-Za-z0-9]{1,4}$");
 
-	private static final Set<String> CAUSAS = Set.of("MERMA", "DESPERDICIO");
+	private static final Set<String> CAUSAS = Set.of("USO", "MERMA", "DESPERDICIO");
 
 	private static final int MAXIMO_DIAS = 400;
 
@@ -56,7 +56,7 @@ public class DesperdicioServiceImpl implements DesperdicioService {
 		if (d.item() == null || !CODIGO.matcher(d.item()).matches()) {
 			fallar("Elija el material");
 		}
-		Numeros.mayorQueCero(d.cantidad(), "Escriba cuánto se desperdició");
+		Numeros.mayorQueCero(d.cantidad(), "Escriba la cantidad");
 		if (d.en() != null && !d.en().isBlank() && !UNIDAD.matcher(d.en()).matches()) {
 			fallar("La unidad no es válida");
 		}
@@ -65,7 +65,7 @@ public class DesperdicioServiceImpl implements DesperdicioService {
 		}
 		String causa = d.causa() == null ? null : d.causa().toUpperCase();
 		if (causa != null && !CAUSAS.contains(causa)) {
-			fallar("El tipo de pérdida no es válido");
+			fallar("El tipo no es válido");
 		}
 		Map<String, Object> json = new LinkedHashMap<>();
 		json.put("item", d.item());
@@ -74,6 +74,8 @@ public class DesperdicioServiceImpl implements DesperdicioService {
 		json.put("bodega", opcional(d.bodega(), "La bodega no es válida"));
 		json.put("motivo", d.motivo());
 		json.put("causa", causa);
+		json.put("venta", opcional(d.venta(), "La venta no es válida"));
+		json.put("linea", d.linea());
 		json.put("fecha", d.fecha() == null ? null : d.fecha().toString());
 		return desperdicioRepository.obtener(desperdicioRepository.registrar(jsonMapper.writeValueAsString(json)));
 	}

@@ -111,6 +111,25 @@ class CuentaAbiertaFlujoTest extends PruebaIntegracion {
 
 		mvc.perform(get("/api/v1/reportes/desperdicio").cookie(admin))
 			.andExpect(jsonPath("$.filas[0].total").value(2500.0));
+
+		// Material usado: se anota a una linea de la venta; no es perdida
+		mvc.perform(get("/api/v1/ventas/" + factura + "/material").cookie(admin))
+			.andExpect(jsonPath("$[0].estado").value("NO_APLICA"));
+		mvc.perform(json(post("/api/v1/inventario/desperdicios").cookie(admin), """
+				{"item":"%s","cantidad":50,"en":"CM","causa":"USO","venta":"%s","linea":1}
+				""".formatted(vinilo, factura)))
+			.andExpect(status().isCreated())
+			.andExpect(jsonPath("$.causa").value("USO"))
+			.andExpect(jsonPath("$.trabajo").value("Aviso 120 x 100"));
+		mvc.perform(get("/api/v1/ventas/" + factura + "/material").cookie(admin))
+			.andExpect(jsonPath("$[0].estado").value("DESCONTADO"))
+			.andExpect(jsonPath("$[0].materiales[0].origen").value("ANOTADO"))
+			.andExpect(jsonPath("$[0].materiales[0].cantidad").value(0.5));
+		mvc.perform(get("/api/v1/reportes/tablero").cookie(admin)).andExpect(jsonPath("$.desperdicioMes").value(2500.0));
+		mvc.perform(get("/api/v1/ventas/material-pendiente").cookie(admin)).andExpect(jsonPath("$.length()").value(0));
+		mvc.perform(json(post("/api/v1/ventas/" + factura + "/lineas/1/sin-material").cookie(admin), """
+				{"siempre":false}
+				""")).andExpect(status().isNoContent());
 	}
 
 	private String texto(ResultActions resultado) throws Exception {
