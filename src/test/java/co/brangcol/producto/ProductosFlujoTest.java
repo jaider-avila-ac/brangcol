@@ -111,6 +111,11 @@ class ProductosFlujoTest extends PruebaIntegracion {
 			.andExpect(jsonPath("$.componentes", hasSize(2)));
 		mvc.perform(get("/api/v1/productos/" + sobre + "/receta").cookie(admin))
 			.andExpect(jsonPath("$.componentes[*].nombre", hasItem("Goma líquida")));
+		// Para vender solo salen los que se venden; los insumos no
+		mvc.perform(get("/api/v1/productos?texto=papel bond&soloVendibles=true").cookie(admin))
+			.andExpect(jsonPath("$.content", hasSize(0)));
+		mvc.perform(get("/api/v1/productos?texto=sobre de diezmos&soloVendibles=true").cookie(admin))
+			.andExpect(jsonPath("$.content[0].nombre").value("Sobre de diezmos"));
 		mvc.perform(get("/api/v1/productos?tipo=SERVICIO").cookie(admin))
 			.andExpect(jsonPath("$.content", hasSize(1)))
 			.andExpect(jsonPath("$.content[0].nombre").value("Sobre de diezmos"))

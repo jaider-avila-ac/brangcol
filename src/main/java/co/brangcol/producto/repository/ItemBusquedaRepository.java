@@ -80,6 +80,9 @@ public class ItemBusquedaRepository {
 		if (filtro.soloComponentes()) {
 			sql.append(" and (i.maneja_inventario or i.tipo = 'COMPUESTO')");
 		}
+		if (filtro.soloVendibles()) {
+			sql.append(" and i.se_vende");
+		}
 		if (filtro.texto() != null) {
 			sql.append(COINCIDE);
 			parametros.add(filtro.texto());

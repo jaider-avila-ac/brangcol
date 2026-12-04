@@ -53,11 +53,12 @@ public class ItemController {
 			@RequestParam(defaultValue = "") String tipo, @RequestParam(defaultValue = "") String categoria,
 			@RequestParam(defaultValue = "") String bodega,
 			@RequestParam(defaultValue = "false") boolean soloComponentes,
+			@RequestParam(defaultValue = "false") boolean soloVendibles,
 			@RequestParam(defaultValue = "false") boolean soloBajoMinimo,
 			@RequestParam(defaultValue = "false") boolean incluirInactivos,
 			@RequestParam(defaultValue = "0") int pagina, @RequestParam(defaultValue = "20") int tamano) {
 		FiltroItems filtro = new FiltroItems(Textos.vacioANulo(texto), Textos.vacioANulo(tipo),
-				Textos.vacioANulo(categoria), Textos.vacioANulo(bodega), soloComponentes, soloBajoMinimo,
+				Textos.vacioANulo(categoria), Textos.vacioANulo(bodega), soloComponentes, soloVendibles, soloBajoMinimo,
 				incluirInactivos, Math.max(pagina, 0),
 				Math.min(Math.max(tamano, 1), 100));
 		return itemResumenMapper.aPagina(itemBusquedaService.buscar(filtro), filtro);
