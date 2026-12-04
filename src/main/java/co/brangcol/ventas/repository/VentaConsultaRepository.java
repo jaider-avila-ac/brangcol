@@ -20,6 +20,7 @@ import co.brangcol.ventas.model.Pagina;
 import co.brangcol.ventas.model.PagoVenta;
 import co.brangcol.ventas.model.VentaEncabezado;
 import co.brangcol.ventas.model.VentaResumen;
+import co.brangcol.ventas.model.ResumenDia;
 
 @Repository
 public class VentaConsultaRepository {
@@ -62,10 +63,30 @@ public class VentaConsultaRepository {
 		if (filtro.soloPendientes()) {
 			sql.append(" and f.estado = 'EMITIDA' and f.saldo > 0");
 		}
+		if (filtro.fecha() != null) {
+			sql.append(" and f.fecha = ?");
+			parametros.add(filtro.fecha());
+		}
 		sql.append(" order by f.fecha desc, f.id desc limit ? offset ?");
 		parametros.add(filtro.tamano());
 		parametros.add(filtro.pagina() * filtro.tamano());
 		return jdbc.query(sql.toString(), new ResumenExtractor(), parametros.toArray());
+	}
+
+	public ResumenDia resumenDelDia(LocalDate fecha, String clase) {
+		StringBuilder sql = new StringBuilder("""
+				select count(*) as ventas, coalesce(sum(f.total), 0) as total
+				from ventas.factura f
+				where f.estado = 'EMITIDA' and f.fecha = ?
+				""").append(Visibilidad.de("f"));
+		List<Object> parametros = new ArrayList<>();
+		parametros.add(fecha);
+		if (clase != null) {
+			sql.append(" and f.clase = ?");
+			parametros.add(clase);
+		}
+		return jdbc.queryForObject(sql.toString(), (rs, n) -> new ResumenDia(rs.getLong("ventas"), rs.getBigDecimal("total")),
+				parametros.toArray());
 	}
 
 	public List<VentaResumen> deCotizacion(String cotizacion) {

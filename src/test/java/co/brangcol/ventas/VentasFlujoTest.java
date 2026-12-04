@@ -97,6 +97,16 @@ class VentasFlujoTest extends PruebaIntegracion {
 			.andExpect(jsonPath("$.pagos[0].cuenta").value("Caja 1"))
 			.andReturn(), "$.codigo");
 
+		// Ventas del dia: la lista de hoy y cuanto suman
+		String hoy = java.time.LocalDate.now().toString();
+		mvc.perform(get("/api/v1/ventas/del-dia?clase=COMPROBANTE_POS&fecha=" + hoy).cookie(admin))
+			.andExpect(jsonPath("$.ventas").value(1))
+			.andExpect(jsonPath("$.total").value(55930.0));
+		mvc.perform(get("/api/v1/ventas?clase=COMPROBANTE_POS&fecha=" + hoy).cookie(admin))
+			.andExpect(jsonPath("$.content", hasSize(1)));
+		mvc.perform(get("/api/v1/ventas?clase=COMPROBANTE_POS&fecha=2020-01-01").cookie(admin))
+			.andExpect(jsonPath("$.content", hasSize(0)));
+
 		mvc.perform(json(post("/api/v1/ventas").cookie(admin), """
 				{"lineas":[{"item":"%s","cantidad":1}],"pagos":[{"medio":"%s","valor":5}]}
 				""".formatted(papel, efectivo)))
@@ -108,6 +118,10 @@ class VentasFlujoTest extends PruebaIntegracion {
 			.andExpect(jsonPath("$.pagos", hasSize(0)));
 		mvc.perform(get("/api/v1/ventas?clase=COMPROBANTE_POS").cookie(admin))
 			.andExpect(jsonPath("$.content", hasSize(1)));
+		// La anulada sigue en la lista pero no suma en el dia
+		mvc.perform(get("/api/v1/ventas/del-dia?clase=COMPROBANTE_POS&fecha=" + hoy).cookie(admin))
+			.andExpect(jsonPath("$.ventas").value(0))
+			.andExpect(jsonPath("$.total").value(0));
 	}
 
 	@Test

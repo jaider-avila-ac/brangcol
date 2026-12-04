@@ -17,6 +17,8 @@ import co.brangcol.ventas.model.VentaResumen;
 import co.brangcol.ventas.repository.VendedorRepository;
 import co.brangcol.ventas.repository.VentaConsultaRepository;
 import co.brangcol.ventas.service.VentaConsultaService;
+import java.time.LocalDate;
+import co.brangcol.ventas.model.ResumenDia;
 
 @Service
 public class VentaConsultaServiceImpl implements VentaConsultaService {
@@ -39,6 +41,13 @@ public class VentaConsultaServiceImpl implements VentaConsultaService {
 	public Pagina<VentaResumen> listar(FiltroVentas filtro) {
 		exigirConsulta();
 		return consultaRepository.listar(filtro);
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public ResumenDia resumenDelDia(LocalDate fecha, String clase) {
+		exigirConsulta();
+		return consultaRepository.resumenDelDia(fecha == null ? LocalDate.now() : fecha, clase);
 	}
 
 	@Override

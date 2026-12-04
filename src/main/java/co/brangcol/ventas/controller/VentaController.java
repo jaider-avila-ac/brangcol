@@ -23,6 +23,10 @@ import co.brangcol.ventas.mapper.VentaMapper;
 import co.brangcol.ventas.model.FiltroVentas;
 import co.brangcol.ventas.service.VentaConsultaService;
 import co.brangcol.ventas.service.VentaService;
+import java.time.LocalDate;
+import org.springframework.format.annotation.DateTimeFormat;
+import co.brangcol.ventas.dto.ResumenDiaResponse;
+import co.brangcol.ventas.model.ResumenDia;
 
 @RestController
 @RequestMapping("/api/v1/ventas")
@@ -43,13 +47,21 @@ public class VentaController {
 	@GetMapping
 	public PageResponse<VentaResumenResponse> listar(@RequestParam(required = false) String texto,
 			@RequestParam(required = false) String clase, @RequestParam(required = false) String cliente,
-			@RequestParam(defaultValue = "false") boolean soloPendientes, @RequestParam(defaultValue = "0") int pagina,
-			@RequestParam(defaultValue = "20") int tamano) {
+			@RequestParam(defaultValue = "false") boolean soloPendientes,
+			@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha,
+			@RequestParam(defaultValue = "0") int pagina, @RequestParam(defaultValue = "20") int tamano) {
 		int numero = Math.max(pagina, 0);
 		int tam = Math.min(Math.max(tamano, 1), 100);
 		FiltroVentas filtro = new FiltroVentas(Textos.vacioANulo(texto), Textos.vacioANulo(clase),
-				Textos.vacioANulo(cliente), soloPendientes, numero, tam);
+				Textos.vacioANulo(cliente), soloPendientes, fecha, numero, tam);
 		return ventaMapper.aPagina(consultaService.listar(filtro), numero, tam);
+	}
+
+	@GetMapping("/del-dia")
+	public ResumenDiaResponse delDia(@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha,
+			@RequestParam(required = false) String clase) {
+		ResumenDia r = consultaService.resumenDelDia(fecha, Textos.vacioANulo(clase));
+		return new ResumenDiaResponse(r.ventas(), r.total());
 	}
 
 	@GetMapping("/vendedores")
