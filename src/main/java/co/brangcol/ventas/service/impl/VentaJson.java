@@ -26,6 +26,9 @@ public class VentaJson {
 
 	private static final Pattern UNIDAD = Pattern.compile("^[A-Za-z0-9]{1,4}$");
 
+	// Largo maximo de la descripcion de una linea (nombre y detalle); igual al de la base
+	static final int LARGO_DESCRIPCION = 2000;
+
 	private static final int MAXIMO_LINEAS = 300;
 
 	private static final int MAXIMO_MATERIALES = 20;
@@ -110,7 +113,7 @@ public class VentaJson {
 				}
 				linea.put("impuesto", codigoOpcional(l.impuesto(), "El impuesto de una línea no es válido"));
 			}
-			linea.put("descripcion", texto(l.descripcion(), 500, "La descripción de una línea es muy larga"));
+			linea.put("descripcion", texto(l.descripcion(), LARGO_DESCRIPCION, "La descripción de una línea es muy larga"));
 			linea.put("cantidad", l.cantidad());
 			linea.put("precio", l.precio());
 			linea.put("descuento", l.descuento());

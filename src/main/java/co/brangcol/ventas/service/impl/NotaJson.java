@@ -65,7 +65,7 @@ public class NotaJson {
 				if (l.descripcion() == null || l.descripcion().isBlank() || l.valor() == null || l.valor().signum() <= 0) {
 					fallar("Cada línea libre lleva descripción y valor");
 				}
-				if (l.descripcion().trim().length() > 500) {
+				if (l.descripcion().trim().length() > VentaJson.LARGO_DESCRIPCION) {
 					fallar("La descripción de una línea es muy larga");
 				}
 				linea.put("descripcion", l.descripcion().trim());

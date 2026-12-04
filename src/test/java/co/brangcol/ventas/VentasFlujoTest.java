@@ -135,6 +135,14 @@ class VentasFlujoTest extends PruebaIntegracion {
 			.andExpect(jsonPath("$.lineas[0].presentacion").value("RM"))
 			.andReturn(), "$.codigo");
 
+		// Una linea escrita a mano con detalle largo (mas de 500 caracteres)
+		String detalle = "Pendon 100 x 70\n" + "Impresion full color con ojaletes. ".repeat(20);
+		mvc.perform(json(post("/api/v1/cotizaciones").cookie(admin), """
+				{"cliente":"%s","lineas":[{"descripcion":"%s","cantidad":1,"precio":50000}]}
+				""".formatted(cliente, detalle.replace("\n", "\\n"))))
+			.andExpect(status().isCreated())
+			.andExpect(jsonPath("$.lineas[0].descripcion").value(detalle.trim()));
+
 		mvc.perform(json(put("/api/v1/cotizaciones/" + cotizacion).cookie(admin), """
 				{"cliente":"%s","vigencia":15,"mostrarTotal":true,"lineas":[{"item":"%s","presentacion":"RM","cantidad":10,"precio":40000},
 				 {"descripcion":"Entrega a domicilio","cantidad":1,"precio":8000}]}
